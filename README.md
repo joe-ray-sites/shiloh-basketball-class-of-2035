@@ -57,8 +57,12 @@ The Schedule tab merges two lists in `index.html` by date, grouped by month:
   and `plan` is the id of a season plan in `PRACTICES`. Tapping the card opens
   that plan, and the plan shows its date(s) and sorts by them on the Practice
   tab. Add `optional:true` for an optional practice, or
-  `{ date, off:true, note }` to call out a day with no practice.
-- **`GAMES`** holds games, shown as dark cards with white text. It is empty
+  `{ date, off:true, note }` to call out a day with no practice (add
+  `until:"2026-12-31"` for a stretch, like Christmas break: one card in the
+  list, every day shaded on the calendar).
+- **`GAMES`** holds games, shown as dark cards with white text. `home` comes
+  from the (H)/(A) on the league card and sets the jersey line (home white,
+  away blue); `home:null` shows "Jersey color TBD" until it's known. It is empty
   until the game schedule is out, and the tab says games are coming soon.
 
 The first event on or after today gets the "Next Up" badge. Past days drop

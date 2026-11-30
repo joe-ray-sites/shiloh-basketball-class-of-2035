@@ -544,6 +544,7 @@ html:not(.unlocked) #modal{display:none !important;}
 .ha{font-size:11px;font-weight:700;letter-spacing:.5px;padding:3px 7px;border-radius:6px;flex:0 0 auto;}
 .ha.home{background:var(--accent);color:#fff;}
 .ha.away{background:rgba(255,255,255,.14);color:#fff;}
+.ha.tbd{background:rgba(255,255,255,.14);color:#fff;}
 .game-when{font-size:12.5px;color:rgba(255,255,255,.72);margin-top:4px;}
 .game-site{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;}
 .game-kit{display:inline-flex;align-items:center;gap:7px;margin-top:9px;padding:4px 11px 4px 8px;border-radius:999px;
@@ -552,6 +553,7 @@ html:not(.unlocked) #modal{display:none !important;}
 .game-kit svg path{stroke:#fff;stroke-width:1.4;stroke-linejoin:round;}
 .game-kit.home svg path{fill:#fff;}
 .game-kit.away svg path{fill:#3d8fd6;}
+.game-kit.tbd{padding:4px 11px;color:rgba(255,255,255,.75);}
 .game-right{margin-left:auto;flex:0 0 auto;text-align:right;order:1;}
 .game-res{font-family:"Roboto Condensed",sans-serif;font-weight:700;font-size:17px;padding:5px 12px;border-radius:10px;white-space:nowrap;color:#fff;}
 .game-res.win{background:var(--win);}
@@ -1898,6 +1900,17 @@ const DRILLS = {
                 desc:"Our two baseline out-of-bounds plays from the playbook. Walk them, jog them, then run them against a defense. Everyone learns every spot." },
   slobPlays:  { name:"SLOB Plays: Stack & Pairs", cat:"off", src:"saints", plays:["slob-stack", "slob-pairs"],
                 desc:"Our two sideline out-of-bounds plays from the playbook. Walk them, jog them, then run them against a defense. Everyone learns every spot." },
+  oobPlays:   { name:"Inbounds Plays: OBJ, BOX, Stack & Pairs", cat:"off", src:"saints",
+                plays:["line-under", "box-up-screener", "slob-stack", "slob-pairs"],
+                desc:"All four of our out-of-bounds plays: OBJ and BOX from the baseline, Stack and Pairs from the sideline. One rep of each, then the coach calls them out of a pretend timeout." },
+  pressPlays: { name:"Press Break: Layer 18 & the Reversal", cat:"off", src:"saints",
+                plays:["layer-18-press-break", "layer-18-press-reverse"],
+                desc:"Our two press breaks from the playbook: hit the middle, or reverse it and hit the middle from the other side. Walk it 5 on 0, then run it against 5 pressing defenders. League rule: no backcourt pressure in the first half, so this is our second-half answer." },
+  rsPlays:    { name:"Race & Space: Rebound, Dragon & Make", cat:"off", src:"saints",
+                plays:["race-space-rebound", "race-space-dragon", "race-space-make"],
+                desc:"Our transition offense from the playbook: off a rebound (Rabbit layup), the Dragon cut, and off a made shot. Walk, jog, run, then 4 on 2 and 4 on 4." },
+  xcutPlay:   { name:"Layer 13: Post Pass & X Cut", cat:"off", src:"saints", plays:["layer-13-x-cut"],
+                desc:"After a post feed, read your man: screen away for the X cut, or relocate if he drops to double." },
   pl2on2:     { name:"2-on-2 Pack Line Positioning", cat:"def", src:"cc",
                 url:"https://www.coachesclipboard.net/PackLineDefenseDrills.html",
                 desc:"Two passers, two defenders. One pressures the ball; the other sits in the gap with both feet inside the pack line. On every pass they swap jobs while the ball is in the air. Run it top-to-wing, wing-to-corner and two-guard front." },
@@ -2103,6 +2116,83 @@ const PRACTICES = [
       { min:7,  drill:"bfcKnockout", note:"Winner picks the music for the scrimmage." },
       { min:20, drill:"us5on5",    note:"Game-day rules, 4 on 4: two 10-minute halves, free throws on every foul, subs on the clock. Coaches only stop play for a teaching moment everyone needs." },
     ] },
+  // ── December: Thursdays are 60 minutes, Fridays are 90 (the day before games) ──
+  { id:12, title:"Layers Refresh", date:null,
+    goal:"Back from Thanksgiving. Refresh Layers 1–3 and our four inbounds plays before Saturday's game at Rogers. Shots and close outs, like every night.",
+    blocks:[
+      { min:5,  drill:"redlight",  note:"Side by side to start, then Red Light, Green Light." },
+      { min:8,  drill:"usShoot",   note:"Catch-and-shoot from our spots, then two minutes of free throws." },
+      { min:5,  drill:"plVegas",   note:"Every practice." },
+      { min:10, drill:"rrDrills13", note:"Layers 1–3 together: pass and cut, Laker cut, dribble at. Every player reps every read." },
+      { min:10, drill:"blobPlays", note:"OBJ and BOX. Walk it, jog it, run it, then add a defense. Everybody takes a turn inbounding." },
+      { min:6,  drill:"slobPlays", note:"Stack and Pairs against a defense." },
+      { min:6,  drill:"jnSharks",  note:"Minnows keep their dribble. Sharks stay in a stance." },
+      { min:10, drill:"twodrib",   note:"4 on 4, Layers 1–3, two-dribble limit. Every dead ball: run one of our inbounds plays." },
+    ] },
+  { id:13, title:"Beat the Press", date:null,
+    goal:"Day before a game. Break pressure with both press breaks, run the floor with Race & Space, and lock in free throws.",
+    blocks:[
+      { min:5,  drill:"jnWarm",    note:"Side by side, dynamic warm-up." },
+      { min:8,  drill:"usSpeed",   note:"Push it ahead. Race a partner, both hands." },
+      { min:10, drill:"usFT",      note:"Free throws in pairs. Track the team number and try to beat it." },
+      { min:6,  drill:"plVegas",   note:"Every practice." },
+      { min:15, drill:"pressPlays", note:"Layer 18 press break, then the reversal. Walk it 5 on 0, then against 5 defenders. Pass, then cut to the middle." },
+      { min:15, drill:"rsPlays",   note:"Off a rebound, the Dragon cut, off a make. 4 on 0, then 4 on 2." },
+      { min:8,  drill:"blobPlays", note:"Quick reps of OBJ and BOX. Who inbounds tomorrow?" },
+      { min:8,  drill:"jnPacman",  note:"Lines only. Ghosts dribble." },
+      { min:15, drill:"us5on5",    note:"4 on 4 full court, game-day rules. After every made basket, the other team breaks a press." },
+    ] },
+  { id:14, title:"Drive & Slide", date:null,
+    goal:"Layers 4 and 5 again: when the ball drives, everyone circles and the post slides out of the way. On defense, help and recover inside the pack.",
+    blocks:[
+      { min:5,  drill:"usEgg",     note:"Side by side, then ball handling." },
+      { min:8,  drill:"usShoot",   note:"Drive-and-kick catches from the corners and wings, then free throws." },
+      { min:5,  drill:"plVegas",   note:"Every practice." },
+      { min:10, drill:"rrL4Cone",  note:"Circle movement refresher with the cones and the tennis ball." },
+      { min:8,  drill:"rrL5Drill", note:"Post slides: drive goes under you, go up; drive goes over you, go down." },
+      { min:6,  drill:"slobPlays", note:"Stack and Pairs, quick reps." },
+      { min:6,  drill:"jnKnockout", note:"Protect your ball, eyes up." },
+      { min:12, drill:"us5on5",    note:"4 on 4 live. Layers 1–5 on offense, Pack Line on defense: show on the drive, recover on the kick." },
+    ] },
+  { id:15, title:"Run the Floor", date:null,
+    goal:"Race & Space all night: rebound and race, the Dragon cut, run off makes. Then both press breaks and our inbounds plays before Saturday's doubleheader.",
+    blocks:[
+      { min:5,  drill:"jnWarm",    note:"Side by side, dynamic warm-up." },
+      { min:8,  drill:"usOutlet",  note:"Rebound, pivot, outlet: the start of every break." },
+      { min:10, drill:"usShoot",   note:"Catch-and-shoot from the corners, where the race puts our Locks." },
+      { min:6,  drill:"tmClose4",  note:"Close outs, four at a time, game speed." },
+      { min:18, drill:"rsPlays",   note:"Off a rebound, the Dragon cut, then off a make. Walk, jog, run, then 4 on 2 and 4 on 4." },
+      { min:12, drill:"pressPlays", note:"Press break and the reversal against 5 defenders." },
+      { min:8,  drill:"blobPlays", note:"OBJ and BOX, then the coach calls one out of a pretend timeout." },
+      { min:8,  drill:"pirate",    note:"Coach picks the crowd favorite." },
+      { min:15, drill:"us5on5",    note:"4 on 4 full court. Every defensive rebound: outlet and race." },
+    ] },
+  { id:16, title:"Pin, Skip & X", date:null,
+    goal:"Layers 7 and 13: pin and skip against a packed-in defense, and the X cut after a post feed. Inbounds reps for Saturday's three games.",
+    blocks:[
+      { min:5,  drill:"redlight",  note:"Side by side to start." },
+      { min:8,  drill:"usShoot",   note:"Skip-pass catches from the corners and wings, then free throws." },
+      { min:5,  drill:"plVegas",   note:"Close out on the skip pass." },
+      { min:10, drill:"rrL7",      note:"Pin the help defender, skip it over the top, shoot or drive the closeout." },
+      { min:8,  drill:"xcutPlay",  note:"Feed the post, then read your man: screen away for the X cut, or relocate if he doubles." },
+      { min:8,  drill:"oobPlays",  note:"One rep each of OBJ, BOX, Stack and Pairs." },
+      { min:6,  drill:"jnSharks",  note:"Faster calls this week." },
+      { min:10, drill:"twodrib",   note:"4 on 4, every layer we know, two-dribble limit. Reward the extra pass out loud." },
+    ] },
+  { id:17, title:"Ready for Three", date:null,
+    goal:"Last practice before a three-game Saturday and Christmas break. Put every layer together, both press breaks, all four inbounds plays and Race & Space, then play.",
+    blocks:[
+      { min:5,  drill:"usEgg",     note:"Side by side, then ball handling." },
+      { min:8,  drill:"usHes",     note:"Hesitation into a layup, both sides." },
+      { min:10, drill:"usFT",      note:"Free throws in pairs. Beat our best team number from the season." },
+      { min:6,  drill:"plVegas",   note:"Every practice." },
+      { min:12, drill:"rrCombine", note:"Coach calls the action, players make the read: Layers 1–5, Pin & Skip and the X cut." },
+      { min:10, drill:"pressPlays", note:"Press break and the reversal, 5 on 5." },
+      { min:8,  drill:"oobPlays",  note:"All four inbounds plays, then the coach calls them out of a pretend timeout." },
+      { min:10, drill:"rsPlays",   note:"Race the arcs off every make and miss." },
+      { min:6,  drill:"bfcKnockout", note:"Winner picks the music for the scrimmage." },
+      { min:15, drill:"us5on5",    note:"Game-day rules: two halves, free throws on every foul, press break after makes in the second half." },
+    ] },
 ];
 
 /* ── PRACTICE SCHEDULE ─────────────────────────────────────────
@@ -2122,6 +2212,8 @@ const GYMS = {
   fellowship: "Shiloh Christian Fellowship Gym",
 };
 const GYM_SHORT = { rec:"Rec Center", fellowship:"Fellowship" };   // for the calendar
+// Friday practices start right after school.
+const FRIDAY_CARE = "Extended care: with your authorization, Coach Matt Milliren walks the boys over from school";
 const PRACTICE_DAYS = [
   // Bonus October practices (optional)
   { date:"2026-10-22", time:"7:30–8:30 PM", loc:"fellowship", plan:1,  optional:true },
@@ -2137,6 +2229,14 @@ const PRACTICE_DAYS = [
   { date:"2026-11-23", time:"5:30–7:00 PM", loc:"rec",        plan:10 },
   { date:"2026-11-26", off:true, note:"Thanksgiving" },
   { date:"2026-11-30", time:"5:30–7:00 PM", loc:"rec",        plan:11 },
+  // December: Thursdays at the Fellowship Gym, Fridays at the Rec Center
+  { date:"2026-12-03", time:"7:30–8:30 PM", loc:"fellowship", plan:12 },
+  { date:"2026-12-04", time:"4:30–6:00 PM", loc:"rec",        plan:13, note:FRIDAY_CARE },
+  { date:"2026-12-10", time:"7:30–8:30 PM", loc:"fellowship", plan:14 },
+  { date:"2026-12-11", time:"4:30–6:00 PM", loc:"rec",        plan:15, note:FRIDAY_CARE },
+  { date:"2026-12-17", time:"7:30–8:30 PM", loc:"fellowship", plan:16 },
+  { date:"2026-12-18", time:"4:30–6:00 PM", loc:"rec",        plan:17, note:FRIDAY_CARE },
+  { date:"2026-12-20", until:"2026-12-31", off:true, note:"Christmas break" },
 ];
 
 /* ── SCHEDULE + GAME STATS ─────────────────────────────────────
@@ -2148,6 +2248,7 @@ const PRACTICE_DAYS = [
            `site` is where it's played, shown under the date.
            `home` comes from the league card: (H) next to us is home, (A) is
            away. Home wears white jerseys, away wears blue; the card says so.
+           `home:null` when we don't know yet: the card says jerseys TBD.
 
    stats.players — keyed by JERSEY NUMBER, not name:
      { pts, fgm, fga, tpm, tpa, ftm, fta, oreb, dreb, reb, ast, stl, blk, to, fouls }
@@ -2182,6 +2283,18 @@ const GAMES = [
     site:"AAO Fayetteville · Court: Ozark Ortho" },
   // Wk 3 (Nov 21) is a league drop weekend.
   { id:4, week:"Wk 4", date:"2026-12-05", time:"2:40 PM", opp:"Farmington (Drennan)", home:false,
+    site:"AAO Rogers · Court: Radiant Eye Care" },
+  // Dec 12 and 19 came from the team's December graphic, which doesn't show
+  // (H)/(A): home is null (jerseys TBD) until the league cards come in.
+  { id:5, week:"Wk 5", date:"2026-12-12", time:"10:00 AM", opp:"Bentonville (Harris)", home:null,
+    site:"AAO Fayetteville · Court: Mercy" },
+  { id:6, week:"Wk 5", date:"2026-12-12", time:"11:20 AM", opp:"Farmington (Drennan)", home:null,
+    site:"AAO Fayetteville · Court: Mercy" },
+  { id:7, week:"Wk 6", date:"2026-12-19", time:"10:00 AM", opp:"Prairie Grove (Yount)", home:null,
+    site:"AAO Rogers · Court: Radiant Eye Care" },
+  { id:8, week:"Wk 6", date:"2026-12-19", time:"11:20 AM", opp:"Bentonville (House)", home:null,
+    site:"AAO Rogers · Court: Mercy" },
+  { id:9, week:"Wk 6", date:"2026-12-19", time:"1:20 PM", opp:"Alma (Painter)", home:null,
     site:"AAO Rogers · Court: Radiant Eye Care" },
 ];
 
@@ -2746,6 +2859,7 @@ function coachCard(c) {
 
 // Home (H on the league card) wears white, away (A) wears blue.
 function jerseyTag(home) {
+  if (home == null) return `<div class="game-kit tbd">Jersey color TBD</div>`;
   return `<div class="game-kit ${home ? "home" : "away"}">
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 3H6.6C6.6 5 5.2 6.4 3.5 6.4V21h17V6.4c-1.7 0-3.1-1.4-3.1-3.4h-1.9c0 2-1.8 3.6-3.5 3.6S8.5 5 8.5 3z"/></svg>
       ${home ? "White" : "Blue"} jerseys
@@ -2768,7 +2882,7 @@ function gameRow(g, opts) {
     <div class="game-week">${g.week}</div>
     <div class="game-main">
       <h3 class="game-opp">
-        <span class="ha ${g.home ? "home" : "away"}">${g.home ? "VS" : "@"}</span>
+        <span class="ha ${g.home ? "home" : g.home === false ? "away" : "tbd"}">${g.home === false ? "@" : "VS"}</span>
         ${esc(g.opp)}
       </h3>
       <div class="game-when">${fmtDate(g.date, { weekday:"short", month:"short", day:"numeric", year:"numeric" })}${g.time && !scored ? ` · ${esc(g.time)}` : ""}${scored ? " · Final" : ""}</div>
@@ -2793,7 +2907,8 @@ function gameRow(g, opts) {
    The first event on or after today gets the "Next Up" badge; anything
    before today is dimmed. */
 function practiceRow(p, next, past) {
-  const when = fmtDate(p.date, { weekday:"short", month:"short", day:"numeric" });
+  const when = fmtDate(p.date, { weekday:"short", month:"short", day:"numeric" })
+    + (p.until ? ` – ${fmtDate(p.until, { weekday:"short", month:"short", day:"numeric" })}` : "");
   const plan = !p.off && p.plan != null ? practiceById(p.plan) : null;
   const cls = ["prac", p.optional ? "is-optional" : "", p.off ? "is-off" : "",
                next ? "is-next" : "", past ? "is-past" : ""].filter(Boolean).join(" ");
@@ -2887,7 +3002,19 @@ function calendarView(events, today, nextEv) {
   const days = new Date(y, m, 0).getDate();
   const rows = Math.ceil((lead + days) / 7);
   const byDate = {};
-  events.forEach(e => { (byDate[e.date] = byDate[e.date] || []).push(e); });
+  const add = (iso, e) => { (byDate[iso] = byDate[iso] || []).push(e); };
+  events.forEach(e => {
+    add(e.date, e);
+    if (e.item.until) {                                  // a range, like Christmas break
+      const d = new Date(e.date + "T12:00:00");
+      for (;;) {
+        d.setDate(d.getDate() + 1);
+        const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        if (iso > e.item.until) break;
+        add(iso, e);
+      }
+    }
+  });
 
   const cell = (d) => {
     const iso = `${ym}-${String(d).padStart(2, "0")}`;
@@ -2908,7 +3035,7 @@ function calendarView(events, today, nextEv) {
         <b>${d}</b><span class="cal-loc">${esc(label)}</span><span class="cal-time"><span class="t-full">${esc(it.time || "Game")}</span><span class="t-short">${esc(String(it.time || "Game").replace(/\s*[AP]M$/, ""))}</span></span></button>`;
     }
     if (it.off) {
-      return `<button class="cal-cell is-off${today_}" data-cal-day="${iso}" aria-label="${esc(when)}: no practice, ${esc(it.note || "")}">
+      return `<button class="cal-cell is-off${today_}" data-cal-day="${it.date}" aria-label="${esc(when)}: no practice, ${esc(it.note || "")}">
         <b>${d}</b><span class="cal-note"><span class="t-full">${esc(it.note || "Off")}</span><span class="t-short">Off</span></span></button>`;
     }
     const [t0, t1] = String(it.time || "").replace(/\s*[AP]M$/, "").split("–");
