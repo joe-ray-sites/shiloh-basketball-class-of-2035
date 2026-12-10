@@ -2178,13 +2178,14 @@ const PRACTICES = [
     goal:"Layers 7 and 13: pin and skip against a packed-in defense, and the X cut after a post feed. Inbounds reps for Saturday's three games.",
     blocks:[
       { min:5,  drill:"redlight",  note:"Side by side to start." },
-      { min:8,  drill:"usShoot",   note:"Skip-pass catches from the corners and wings, then free throws." },
+      { min:6,  drill:"usShoot",   note:"Skip-pass catches from the corners and wings, then free throws." },
       { min:5,  drill:"plVegas",   note:"Close out on the skip pass." },
-      { min:10, drill:"rrL7",      note:"Pin the help defender, skip it over the top, shoot or drive the closeout." },
+      { min:8,  drill:"rrL7",      note:"Pin the help defender, skip it over the top, shoot or drive the closeout." },
       { min:8,  drill:"xcutPlay",  note:"Feed the post, then read your man: screen away for the X cut, or relocate if he doubles." },
+      { min:6,  drill:"trap1v2",   note:"Two defenders trap the dribbler: split it before it sets, or keep the dribble and find the space." },
       { min:8,  drill:"trapPlay",  note:"Live: one group traps, one group breaks it. Rotate on the air of every pass. Switch." },
       { min:6,  drill:"jnSharks",  note:"Faster calls this week." },
-      { min:10, drill:"twodrib",   note:"4 on 4, every layer we know, two-dribble limit. Reward the extra pass out loud." },
+      { min:8,  drill:"twodrib",   note:"4 on 4, every layer we know, two-dribble limit. Reward the extra pass out loud." },
     ] },
   { id:17, title:"Ready for Three", date:null,
     goal:"Last practice before a three-game Saturday and Christmas break. Put every layer together, both press breaks, all four inbounds plays and Race & Space, then play.",
@@ -3484,7 +3485,7 @@ const savePlanState = () => { lsSet(EDITS_KEY, EDITS); lsSet(HIDDEN_KEY, HIDDEN)
 /* Bump PLAN_REV whenever the season plans are rewritten. A coach's edits to
    the old versions become "Mine" plans instead of overriding the new ones,
    and hidden/ordered season plans reset, so nothing is lost or mismatched. */
-const PLAN_REV = 7, PLAN_REV_KEY = "shiloh-bb.planRev";
+const PLAN_REV = 8, PLAN_REV_KEY = "shiloh-bb.planRev";
 if (lsGet(PLAN_REV_KEY, 1) !== PLAN_REV) {
   Object.entries(EDITS).forEach(([id, e], n) => {
     if (!validPlan(e)) return;
