@@ -756,17 +756,17 @@ PLAYS = [
         "zone": {1: (25, 44), 2: (8, 35), 3: (42, 35), 4: (25, 33), 5: (25, 13)},
         "length": 8.4,
         "events": [
-            # 1 draws the trap on the right side
-            {"dribble": 1, "t": (0.9, 2.1), "path": [(34, 51), (36.5, 47.5), (38.5, 45)]},
-            {"dmove": 1, "t": (1.0, 2.2), "path": [(25, 44), (31, 43.5), (35.2, 42.6)]},
-            {"dmove": 3, "t": (1.1, 2.2), "path": [(42, 35), (42, 39), (40.6, 41.8)]},
+            # 1 draws the trap on the right side, still behind half court
+            {"dribble": 1, "t": (0.9, 2.1), "path": [(34, 51), (36.5, 50), (38.5, 49.3)]},
+            {"dmove": 1, "t": (1.0, 2.2), "path": [(25, 44), (31, 45.5), (35.3, 47.4)]},
+            {"dmove": 3, "t": (1.1, 2.2), "path": [(42, 35), (42, 41), (41, 46.3)]},
             {"dmove": 4, "t": (1.2, 2.3), "path": [(25, 33), (29.5, 33)]},
             {"dmove": 2, "t": (1.2, 2.3), "path": [(8, 35), (15, 33.5)]},
             # reverse it before the trap closes
             {"pass": (1, 2), "t": (2.3, 2.9)},
-            {"dmove": 1, "t": (2.5, 3.7), "path": [(35.2, 42.6), (27, 45), (20, 45.5)]},
+            {"dmove": 1, "t": (2.5, 3.7), "path": [(35.3, 47.4), (27, 46.5), (20, 46)]},
             {"dmove": 2, "t": (2.5, 3.7), "path": [(15, 33.5), (18, 38.5), (17.5, 43.5)]},
-            {"dmove": 3, "t": (2.6, 3.7), "path": [(40.6, 41.8), (39, 36)]},
+            {"dmove": 3, "t": (2.6, 3.7), "path": [(41, 46.3), (39, 36)]},
             {"dmove": 4, "t": (2.6, 3.7), "path": [(29.5, 33), (21, 32)]},
             # up the sideline before it gets there
             {"pass": (2, 4), "t": (3.3, 4.0)},
@@ -780,7 +780,7 @@ PLAYS = [
         ],
         "captions": [
             (0.0, "1-3-1 trap. We set up 2-1-2: two guards, a middle, two deep"),
-            (0.9, "1 dribbles right. Here comes the trap"),
+            (0.9, "1 dribbles right, staying behind half court. Here comes the trap"),
             (2.2, "Don't dribble into it. Pivot, ball high, reverse it to 2"),
             (3.2, "2 passes up the sideline before the trap gets there"),
             (4.3, "Their back man jumps out to 4. 3 dives down the middle"),
@@ -816,12 +816,13 @@ PLAYS = [
             {"dmove": 2, "t": (1.3, 2.4), "path": [(8, 35), (15, 31), (19, 27)]},
             {"dmove": 5, "t": (1.3, 2.3), "path": [(25, 33), (28.5, 33)]},
             {"dmove": 4, "t": (1.4, 2.4), "path": [(25, 13), (33, 18), (37, 22)]},
+            {"move": 2, "t": (1.6, 2.9), "path": [(15, 51), (15.5, 47.5), (15, 43.5)]},
             {"tag": 1, "t": (1.9, 3.5), "job": "trap"},
             {"tag": 3, "t": (1.9, 3.5), "job": "trap"},
             # he throws it back: rotate on the air of the pass, trap again
             {"pass": (1, 2), "t": (3.4, 4.1)},
-            {"dmove": 1, "t": (3.5, 4.7), "path": [(36.5, 43.6), (26, 46), (19.5, 46.5)]},
-            {"dmove": 2, "t": (3.5, 4.6), "path": [(19, 27), (16.5, 36), (13.5, 43.5)]},
+            {"dmove": 1, "t": (3.5, 4.7), "path": [(36.5, 43.6), (27, 44.5), (19.5, 43)]},
+            {"dmove": 2, "t": (3.5, 4.6), "path": [(19, 27), (15.5, 34), (12.8, 39.8)]},
             {"dmove": 3, "t": (3.5, 4.6), "path": [(41.5, 42), (36, 33), (30, 25)]},
             {"dmove": 5, "t": (3.6, 4.5), "path": [(28.5, 33), (22, 33)]},
             {"dmove": 4, "t": (3.5, 4.8), "path": [(37, 22), (26, 17), (13, 20)]},
