@@ -6106,6 +6106,27 @@ renderChrome();
 render();
 probePhotos();
 auditGames();
+
+// Phones can keep showing a saved copy of this page (GitHub Pages lets them
+// reuse it for 10 minutes, a home-screen app longer). On open and whenever
+// the site comes back to the front, ask the server when the page last
+// changed; if it's newer than the copy on screen, reload once.
+(() => {
+  const mine = Date.parse(document.lastModified);
+  const check = async () => {
+    try {
+      const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" });
+      const fresh = Date.parse(r.headers.get("last-modified") || "");
+      if (!fresh || !mine || fresh <= mine + 1000) return;
+      const key = "shiloh-bb.reloadedFor";
+      if (sessionStorage.getItem(key) === String(fresh)) return;   // one try per version: never loop
+      sessionStorage.setItem(key, String(fresh));
+      location.reload();
+    } catch (e) { /* offline: keep what we have */ }
+  };
+  check();
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") check(); });
+})();
 </script>
 </body>
 </html>
