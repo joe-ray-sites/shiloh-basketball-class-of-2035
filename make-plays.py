@@ -59,6 +59,10 @@ the pack line, and "trail" colors the offense's arrows.
 picture for that many seconds just after every catch, so players can study
 where everyone is.
 
+"zone": {1: (x, y), ...} scripts the defense instead (a zone or a trap): the
+defenders start there and move only on {"dmove": n, "t": (a, b), "path": [...]}
+events, so a trap can converge, rotate and get beaten exactly as drawn.
+
 "parts": [{...}, {...}] plays several short possessions back to back in one
 GIF, each with its own start, ball, length, events and captions (anything
 not given comes from the play). The card diagram shows the first part.
@@ -734,6 +738,50 @@ PLAYS = [
             (4.6, "2 hits 4 on the block for the layup!"),
         ],
     },
+    {
+        # Beating a 1-3-1 half-court trap (Coach's Clipboard): set up 2-1-2,
+        # draw the trap and reverse it, pass up the sideline before the trap
+        # gets there, and when their back defender jumps out, the middle man
+        # dives for the layup.
+        "slug": "half-court-trap-break",
+        "title": "Half-Court Trap Breaker",
+        "depth": 53,
+        "start": {1: (34, 51), 2: (16, 51), 3: (25, 29), 4: (5, 19), 5: (45, 19)},
+        "ball": 1,
+        "zone": {1: (25, 44), 2: (8, 35), 3: (42, 35), 4: (25, 33), 5: (25, 13)},
+        "length": 8.4,
+        "events": [
+            # 1 draws the trap on the right side
+            {"dribble": 1, "t": (0.9, 2.1), "path": [(34, 51), (36.5, 47.5), (38.5, 45)]},
+            {"dmove": 1, "t": (1.0, 2.2), "path": [(25, 44), (31, 43.5), (35.2, 42.6)]},
+            {"dmove": 3, "t": (1.1, 2.2), "path": [(42, 35), (42, 39), (40.6, 41.8)]},
+            {"dmove": 4, "t": (1.2, 2.3), "path": [(25, 33), (29.5, 33)]},
+            {"dmove": 2, "t": (1.2, 2.3), "path": [(8, 35), (15, 33.5)]},
+            # reverse it before the trap closes
+            {"pass": (1, 2), "t": (2.3, 2.9)},
+            {"dmove": 1, "t": (2.5, 3.7), "path": [(35.2, 42.6), (27, 45), (20, 45.5)]},
+            {"dmove": 2, "t": (2.5, 3.7), "path": [(15, 33.5), (18, 38.5), (17.5, 43.5)]},
+            {"dmove": 3, "t": (2.6, 3.7), "path": [(40.6, 41.8), (39, 36)]},
+            {"dmove": 4, "t": (2.6, 3.7), "path": [(29.5, 33), (21, 32)]},
+            # up the sideline before it gets there
+            {"pass": (2, 4), "t": (3.3, 4.0)},
+            {"dmove": 5, "t": (3.6, 4.6), "path": [(25, 13), (15, 17.5), (8.8, 20.8)]},
+            # their back man jumps out: the middle dives
+            {"move": 3, "t": (4.2, 5.3), "path": [(25, 29), (24.5, 19), (23.5, 10.5)]},
+            {"dmove": 4, "t": (4.4, 5.6), "path": [(21, 32), (22, 26)]},
+            {"pass": (4, 3), "t": (5.2, 5.7)},
+            {"move": 3, "t": (5.7, 6.0), "path": [(23.5, 10.5), (24.4, 7.8)]},
+            {"shot": 3, "t": (5.9, 6.4)},
+        ],
+        "captions": [
+            (0.0, "1-3-1 trap. We set up 2-1-2: two guards, a middle, two deep"),
+            (0.9, "1 dribbles right. Here comes the trap"),
+            (2.2, "Don't dribble into it. Pivot, ball high, reverse it to 2"),
+            (3.2, "2 passes up the sideline before the trap gets there"),
+            (4.3, "Their back man jumps out to 4. 3 dives down the middle"),
+            (5.3, "4 hits 3 for the layup!"),
+        ],
+    },
     # ── Race & Space transition (full court) ───────────────────────────────
     # Mike Neighbors' roles: 1 is the Ball (Racker), 5 the Rabbit (rim runner),
     # 2 and 3 the Locks (corner runners), 4 the Dragon (trailer). We defend the
@@ -1040,7 +1088,7 @@ def state_at(play, t):
             continue
         f = ease((t - a) / (b - a))
         done = t >= b
-        if "beat" in e or "guard" in e:
+        if "beat" in e or "guard" in e or "dmove" in e:
             continue
         if b <= cleared:                          # an earlier phase: apply it, don't draw it
             if "pass" in e:
@@ -1118,8 +1166,19 @@ def chase_spots(play, t):
     return dict(cache[min(len(cache) - 1, max(0, round(t * fps)))])
 
 
+def zone_at(play, t):
+    """A scripted defense: start spots, moved only by dmove events."""
+    spots = dict(play["zone"])
+    for e in sorted(play["events"], key=lambda e: e["t"][0]):
+        if "dmove" in e and t >= e["t"][0]:
+            spots[e["dmove"]] = along(e["_path"], ease((t - e["t"][0]) / (e["t"][1] - e["t"][0])))
+    return spots
+
+
 def defense_for(play, t, pos, ball):
     """Pack Line spots, then hold back any defender who's been screened."""
+    if play.get("zone"):
+        return keep_apart(zone_at(play, t), pos)
     spots = chase_spots(play, t) if play.get("chase") else base_defense(play, pos, ball)
     for e in play["events"]:
         if "beat" not in e:
@@ -1588,7 +1647,9 @@ def frame(play, t, diagram=False):
         for tr in trails:
             trail(d, tr[0], tr[1], True)
         if play.get("defense", True):
-            spots = chase_spots(play, t0) if play.get("chase") else base_defense(play, pos, hold_spot(pos[holder], TARGET))
+            spots = (keep_apart(zone_at(play, t0), pos) if play.get("zone")
+                     else chase_spots(play, t0) if play.get("chase")
+                     else base_defense(play, pos, hold_spot(pos[holder], TARGET)))
             if apply_guards(play, t0, spots):                # a helper in the lane at that moment
                 spots = keep_apart(spots, pos)
             for p in spots.values():

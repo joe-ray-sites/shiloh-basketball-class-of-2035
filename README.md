@@ -207,7 +207,9 @@ Defense plays flip the drawing (`"us_on_defense"`): we're the numbered
 circles and the offense is the squares. With `"pack": True` our five are
 placed by the Pack Line page's rules, by how many passes away each man is,
 and each defender wears a tag for his job right now (On Ball, 1 Away,
-2 Away, Cutter, Help). `"show_pack"` draws the pack line. A play can also
+2 Away, Cutter, Help). `"show_pack"` draws the pack line. A zone or trap
+can be scripted instead (`"zone"` start spots plus `"dmove"` events), as in
+the Half-Court Trap Breaker. A play can also
 play slower (`"slow": 1.15` is 15% slower than normal) and freeze for a
 moment after every catch (`"hold_after_pass": 1.0`, in seconds). BLOB plays
 show the out-of-bounds strip behind the baseline (`"oob"` in make-plays.py),
