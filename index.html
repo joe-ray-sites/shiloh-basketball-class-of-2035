@@ -1903,8 +1903,8 @@ const DRILLS = {
                 desc:"Our two baseline out-of-bounds plays from the playbook. Walk them, jog them, then run them against a defense. Everyone learns every spot." },
   slobPlays:  { name:"SLOB Plays: Stack & Pairs", cat:"off", src:"saints", plays:["slob-stack", "slob-pairs"],
                 desc:"Our two sideline out-of-bounds plays from the playbook. Walk them, jog them, then run them against a defense. Everyone learns every spot." },
-  trapPlay:   { name:"Half-Court Trap Breaker", cat:"off", src:"saints", plays:["half-court-trap-break"],
-                desc:"Our answer to a half-court trap: 2-1-2, draw the trap, reverse it, hit the sideline before the trap gets there, and dive the middle. Walk it 5 on 0, then against 5 defenders in a 1-3-1 trap." },
+  trapPlay:   { name:"Half-Court Trap: Break It & Run It", cat:"off", src:"saints", plays:["half-court-trap-break", "half-court-trap"],
+                desc:"Both sides of the half-court trap. Offense breaks it with the 2-1-2: draw it, reverse it, hit the sideline, dive the middle. Defense runs our 1-3-1 trap: trap the half-court corner, rotate on the air of every pass, pick off the lob. Walk each side, then go live and switch." },
   oobPlays:   { name:"Inbounds Plays: OBJ, BOX, Stack & Pairs", cat:"off", src:"saints",
                 plays:["line-under", "box-up-screener", "slob-stack", "slob-pairs"],
                 desc:"All four of our out-of-bounds plays: OBJ and BOX from the baseline, Stack and Pairs from the sideline. One rep of each, then the coach calls them out of a pretend timeout." },
@@ -2168,7 +2168,7 @@ const PRACTICES = [
       { min:6,  drill:"tmClose4",  note:"Close outs, four at a time, game speed." },
       { min:6,  drill:"trap1v2",   note:"Two defenders trap the dribbler: split it, or keep the dribble and find the space." },
       { min:12, drill:"rsPlays",   note:"Off a rebound, the Dragon cut, then off a make. Walk, jog, run, then 4 on 2." },
-      { min:12, drill:"trapPlay",  note:"Half-court trap breaker: walk the 2-1-2 5 on 0, then against a 1-3-1 trap. Reverse it, hit the sideline, dive the middle." },
+      { min:12, drill:"trapPlay",  note:"Walk the trap breaker 5 on 0, then go live: one group runs our 1-3-1 trap, the other breaks it. Switch." },
       { min:8,  drill:"blobPlays", note:"OBJ and BOX, then the coach calls one out of a pretend timeout." },
       { min:8,  drill:"pirate",    note:"Coach picks the crowd favorite." },
       { min:15, drill:"us5on5",    note:"4 on 4 full court. Every defensive rebound: outlet and race. Second half: the defense traps after half court." },
@@ -2181,7 +2181,7 @@ const PRACTICES = [
       { min:5,  drill:"plVegas",   note:"Close out on the skip pass." },
       { min:10, drill:"rrL7",      note:"Pin the help defender, skip it over the top, shoot or drive the closeout." },
       { min:8,  drill:"xcutPlay",  note:"Feed the post, then read your man: screen away for the X cut, or relocate if he doubles." },
-      { min:8,  drill:"trapPlay",  note:"Half-court trap breaker against a 1-3-1 trap. Draw it, reverse it, hit the sideline, dive the middle." },
+      { min:8,  drill:"trapPlay",  note:"Live: one group traps, one group breaks it. Rotate on the air of every pass. Switch." },
       { min:6,  drill:"jnSharks",  note:"Faster calls this week." },
       { min:10, drill:"twodrib",   note:"4 on 4, every layer we know, two-dribble limit. Reward the extra pass out loud." },
     ] },
@@ -2194,7 +2194,7 @@ const PRACTICES = [
       { min:6,  drill:"plVegas",   note:"Every practice." },
       { min:10, drill:"rrCombine", note:"Coach calls the action, players make the read: Layers 1–5, Pin & Skip and the X cut." },
       { min:10, drill:"pressPlays", note:"Press break and the reversal, 5 on 5." },
-      { min:8,  drill:"trapPlay",  note:"Then the half-court trap breaker, 5 on 5: their second-half defense." },
+      { min:8,  drill:"trapPlay",  note:"Then the half-court trap, 5 on 5, both ways: break theirs, run ours." },
       { min:8,  drill:"oobPlays",  note:"All four inbounds plays, then the coach calls them out of a pretend timeout." },
       { min:6,  drill:"rsPlays",   note:"Race the arcs off every make and miss." },
       { min:6,  drill:"bfcKnockout", note:"Winner picks the music for the scrimmage." },
@@ -3483,7 +3483,7 @@ const savePlanState = () => { lsSet(EDITS_KEY, EDITS); lsSet(HIDDEN_KEY, HIDDEN)
 /* Bump PLAN_REV whenever the season plans are rewritten. A coach's edits to
    the old versions become "Mine" plans instead of overriding the new ones,
    and hidden/ordered season plans reset, so nothing is lost or mismatched. */
-const PLAN_REV = 6, PLAN_REV_KEY = "shiloh-bb.planRev";
+const PLAN_REV = 7, PLAN_REV_KEY = "shiloh-bb.planRev";
 if (lsGet(PLAN_REV_KEY, 1) !== PLAN_REV) {
   Object.entries(EDITS).forEach(([id, e], n) => {
     if (!validPlan(e)) return;
@@ -4367,6 +4367,25 @@ const PLAYS = [
       "Close outs: two high hands, short choppy steps, and yell \"Shot!\".",
     ],
     drills:["pl2on2", "pl3on3", "plShell", "plVegas"] },
+  { id:"half-court-trap", name:"Our Half-Court Trap", side:"defense", tag:"1-3-1 half-court trap · second half",
+    source:{ label:"1-3-1 Zone Defense: Trapping Half Court Corners, The Hoops Geek", url:"https://thehoopsgeek.com/basketball-plays/1-3-1-zone-defense-trapping-half-court-corners/" },
+    summary:"Our second-half change-up. The league makes us play man-to-man in the first half with no backcourt pressure, so after halftime we can trap. Let them cross half court, trap the ball at the half-court corner, rotate on every pass, and pick off the weak lob that comes out of the trap.",
+    steps:[
+      "Set up 1-3-1 at half court: 1 is the Chaser at the top, 2 and 3 are the Wings, 5 is the Center in the middle, and 4 is the Warrior under the basket.",
+      "Let them cross half court. The Chaser turns the dribbler to the sideline, toward the ball-side Wing.",
+      "The Chaser and that Wing trap him at the half-court corner. The sideline and the half-court line are extra defenders. Don't let him split the trap.",
+      "Everyone else takes away the easy passes: the other Wing drops to stop the skip to the rim, the Center takes the middle, and the Warrior guards the rim and reads the pass up the sideline.",
+      "If he throws it back, everybody rotates on the air of the pass: the Chaser and the other Wing trap again, the first Wing drops to the rim, and the Warrior slides over.",
+      "A trapped player throws a weak lob. The Warrior or the Center picks it off, and we race the other way.",
+    ],
+    points:[
+      "Trap with your feet and your hands up, not by reaching. Close the gap between you so he can't split it.",
+      "Make him pick up his dribble. Once he does, yell \"Dead!\" and take away every pass.",
+      "Rotate while the pass is in the air, sprinting. A late rotation is an open layup.",
+      "Off a steal, the race is on. That's Race & Space.",
+      "If they have shooters in the corners or beat it twice in a row, go back to the Pack Line.",
+    ],
+    drills:["trap1v2", "trapPlay", "plVegas"] },
 ];
 const playById = (id) => PLAYS.find(p => p.id === id);
 const playGif = (p) => `assets/plays/${p.id}.gif`;
@@ -4403,7 +4422,7 @@ function playDetailView(p) {
     </div>
     <figure class="play-anim">
       <img src="${playGif(p)}" alt="${esc(p.name)}: animated play diagram" width="672" />
-      <figcaption>Loops on its own. ${p.side === "defense" ? "Circles are us on defense, tagged with each player's job right now; squares with an X are the offense; the dashed arc is the pack line" : "Circles are us, squares with an X are the defense"}${p.side === "blob" || p.side === "slob" ? ", and a line ending in a T is a screen" : p.side === "transition" ? ". We start on defense at the top and race to the far basket" : ""}.
+      <figcaption>Loops on its own. ${p.side === "defense" ? "Circles are us on defense, tagged with each player's job right now; squares with an X are the offense" + (p.id === "pack-line" ? "; the dashed arc is the pack line" : "") : "Circles are us, squares with an X are the defense"}${p.side === "blob" || p.side === "slob" ? ", and a line ending in a T is a screen" : p.side === "transition" ? ". We start on defense at the top and race to the far basket" : ""}.
         <a href="${playGif(p)}" download="${p.id}.gif">Download the GIF</a>
         ${p.source ? `<br>Source: <a href="${esc(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc(p.source.label)}</a>` : ""}</figcaption>
     </figure>

@@ -63,6 +63,11 @@ where everyone is.
 defenders start there and move only on {"dmove": n, "t": (a, b), "path": [...]}
 events, so a trap can converge, rotate and get beaten exactly as drawn.
 
+With "us_on_defense", "roles": {1: "chaser", ...} tags each defender with a
+fixed job instead, {"tag": n, "t": (a, b), "job": "trap"} changes a tag for
+a while, and {"steal": (passer, defender), "t": (a, b)} sends the pass to one
+of ours: from then on the ball rides with that defender.
+
 "parts": [{...}, {...}] plays several short possessions back to back in one
 GIF, each with its own start, ball, length, events and captions (anything
 not given comes from the play). The card diagram shows the first part.
@@ -782,6 +787,64 @@ PLAYS = [
             (5.3, "4 hits 3 for the layup!"),
         ],
     },
+    {
+        # Our second-half 1-3-1 half-court trap (The Hoops Geek): let them
+        # cross, the Chaser turns the ball to the sideline and traps the
+        # half-court corner with the Wing, the other Wing drops to stop the
+        # skip, the Center takes the middle, the Warrior guards the rim and
+        # the sideline. Ball goes back: rotate on the air and trap again.
+        # Weak lob out of the trap, the Warrior picks it off.
+        "slug": "half-court-trap",
+        "title": "Our Half-Court Trap",
+        "us_on_defense": True,
+        "depth": 53,
+        "trail": (205, 120, 105),
+        "fps": 15,
+        "slow": 1.15,
+        "hold_after_pass": 0.8,
+        "diagram_from": 2.6,                          # the card: the trap set at the half-court corner
+        "start": {1: (34, 52), 2: (15, 51), 3: (25, 30), 4: (5, 20), 5: (45, 20)},
+        "ball": 1,
+        "zone": {1: (25, 44), 2: (8, 35), 3: (42, 35), 5: (25, 33), 4: (25, 13)},
+        "roles": {1: "chaser", 2: "wing", 3: "wing", 5: "center", 4: "warrior"},
+        "length": 9.4,
+        "events": [
+            # the trap at the half-court corner
+            {"dribble": 1, "t": (0.9, 2.0), "path": [(34, 52), (37.5, 48), (40, 45.5)]},
+            {"dmove": 1, "t": (0.9, 2.0), "path": [(25, 44), (31, 45), (36.5, 43.6)]},
+            {"dmove": 3, "t": (1.2, 2.0), "path": [(42, 35), (42.5, 39), (41.5, 42)]},
+            {"dmove": 2, "t": (1.3, 2.4), "path": [(8, 35), (15, 31), (19, 27)]},
+            {"dmove": 5, "t": (1.3, 2.3), "path": [(25, 33), (28.5, 33)]},
+            {"dmove": 4, "t": (1.4, 2.4), "path": [(25, 13), (33, 18), (37, 22)]},
+            {"tag": 1, "t": (1.9, 3.5), "job": "trap"},
+            {"tag": 3, "t": (1.9, 3.5), "job": "trap"},
+            # he throws it back: rotate on the air of the pass, trap again
+            {"pass": (1, 2), "t": (3.4, 4.1)},
+            {"dmove": 1, "t": (3.5, 4.7), "path": [(36.5, 43.6), (26, 46), (19.5, 46.5)]},
+            {"dmove": 2, "t": (3.5, 4.6), "path": [(19, 27), (16.5, 36), (13.5, 43.5)]},
+            {"dmove": 3, "t": (3.5, 4.6), "path": [(41.5, 42), (36, 33), (30, 25)]},
+            {"dmove": 5, "t": (3.6, 4.5), "path": [(28.5, 33), (22, 33)]},
+            {"dmove": 4, "t": (3.5, 4.8), "path": [(37, 22), (26, 17), (13, 20)]},
+            {"tag": 1, "t": (4.5, 6.0), "job": "trap"},
+            {"tag": 2, "t": (4.5, 6.0), "job": "trap"},
+            # a weak lob out of the trap: the Warrior picks it off and we run
+            {"move": 4, "t": (5.4, 6.2), "path": [(5, 20), (5, 25)]},
+            {"dmove": 4, "t": (5.7, 6.2), "path": [(13, 20), (10.5, 24), (9.5, 27.5)]},
+            {"steal": (2, 4), "t": (5.8, 6.4)},
+            {"tag": 4, "t": (6.2, 9.4), "job": "steal"},
+            {"dmove": 4, "t": (6.8, 8.3), "path": [(9.5, 27.5), (13, 38), (18, 50)]},
+        ],
+        "captions": [
+            (0.0, "Second half: our 1-3-1 half-court trap. Let them cross half court"),
+            (0.9, "1, the Chaser, turns the dribbler to the sideline"),
+            (1.9, "1 and 3 trap the half-court corner. Don't let him split it"),
+            (2.6, "2 drops to stop the skip, 5 takes the middle, 4 guards the rim"),
+            (3.4, "He throws it back. Everybody rotates on the air of the pass"),
+            (4.5, "1 and 2 trap again. 3 drops to the rim, 4 slides over"),
+            (5.7, "A weak lob out of the trap. 4 picks it off!"),
+            (6.8, "Steal! Now race the other way"),
+        ],
+    },
     # ── Race & Space transition (full court) ───────────────────────────────
     # Mike Neighbors' roles: 1 is the Ball (Racker), 5 the Rabbit (rim runner),
     # 2 and 3 the Locks (corner runners), 4 the Dragon (trailer). We defend the
@@ -1088,7 +1151,10 @@ def state_at(play, t):
             continue
         f = ease((t - a) / (b - a))
         done = t >= b
-        if "beat" in e or "guard" in e or "dmove" in e:
+        if "steal" in e:                          # ours now: defense_frame draws the ball
+            holder = None
+            continue
+        if "beat" in e or "guard" in e or "dmove" in e or "tag" in e:
             continue
         if b <= cleared:                          # an earlier phase: apply it, don't draw it
             if "pass" in e:
@@ -1552,7 +1618,11 @@ def caption(d, play, t, total):
 
 
 JOB_TAGS = {"ball": ("ON BALL", NAVY), "one": ("1 AWAY", ACCENT), "two": ("2 AWAY", (31, 157, 87)),
-            "cutter": ("CUTTER", (110, 120, 132)), "help": ("HELP", (232, 121, 43))}
+            "cutter": ("CUTTER", (110, 120, 132)), "help": ("HELP", (232, 121, 43)),
+            # zone and trap jobs
+            "chaser": ("CHASER", NAVY), "wing": ("WING", ACCENT), "center": ("CENTER", (31, 157, 87)),
+            "warrior": ("WARRIOR", (110, 120, 132)), "trap": ("TRAP", (232, 121, 43)),
+            "steal": ("STEAL!", (216, 85, 63))}
 
 
 def pack_line(d):
@@ -1610,10 +1680,27 @@ def defense_frame(play, t, d, diagram):
         for tr in trails:
             trail(d, *tr)
     spots = defense_for(play, t, pos, bp)
-    jobs = pack_jobs(pos, ball_man(play, t, pos, bp, holder))
+    if play.get("roles"):                          # a zone: fixed jobs, changed for a while by tag events
+        jobs = dict(play["roles"])
+        for e in play["events"]:
+            if "tag" in e and e["t"][0] <= t < e["t"][1]:
+                jobs[e["tag"]] = e["job"]
+    else:
+        jobs = pack_jobs(pos, ball_man(play, t, pos, bp, holder))
     for e in play["events"]:                       # a helper stepping over to stop a drive
         if "guard" in e and e["t"][0] <= t < e["t"][1]:
             jobs[e["guard"]] = "help"
+    steals = [e for e in play["events"] if "steal" in e and t >= e["t"][0]]
+    if steals:                                     # the ball flies to one of ours, then rides with him
+        e = steals[-1]
+        a, b = e["t"]
+        src, n = e["steal"]
+        mine = (spots[n][0] + 0.9, spots[n][1] + 1.1)
+        if t < b:
+            f = ease((t - a) / (b - a))
+            bp, air = lerp(hold_spot(state_at(play, a)[0][src], mine), mine, f), math.sin(math.pi * f)
+        else:
+            bp, air = mine, 0.0
     for n, p in pos.items():
         defender(d, p)
         if n == holder:
