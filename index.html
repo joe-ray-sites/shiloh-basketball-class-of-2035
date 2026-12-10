@@ -2274,27 +2274,26 @@ const PRACTICE_DAYS = [
    `time` is optional. While this list is empty the Schedule tab says the
    games are coming soon and shows practices only. */
 const GAMES = [
-  // Boys 4th Silver, Pool A. Home team listed second on the league card.
+  // Synced from the league's team page (Exposure Events, "Shiloh - Ray").
+  // Boys 4th Silver, Pool A. (H)/(A) next to us on the league card sets `home`.
   { id:1, week:"Wk 1", date:"2026-11-07", time:"3:20 PM", opp:"Bentonville West (Cooper)", home:true,
-    site:"AAO Rogers · Court: Gatorade" },
+    site:"AAO Rogers · Court: Gatorade", final:true, us:8, them:24 },
   { id:2, week:"Wk 2", date:"2026-11-14", time:"8:00 AM", opp:"Pea Ridge (Nwachuku)", home:false,
-    site:"AAO Fayetteville · Court: Gatorade" },
+    site:"AAO Fayetteville · Court: Gatorade", final:true, us:24, them:10 },
   { id:3, week:"Wk 2", date:"2026-11-14", time:"9:20 AM", opp:"Life Way (Rateliff)", home:true,
-    site:"AAO Fayetteville · Court: Ozark Ortho" },
+    site:"AAO Fayetteville · Court: Ozark Ortho", final:true, us:21, them:13 },
   // Wk 3 (Nov 21) is a league drop weekend.
   { id:4, week:"Wk 4", date:"2026-12-05", time:"2:40 PM", opp:"Farmington (Drennan)", home:false,
-    site:"AAO Rogers · Court: Radiant Eye Care" },
-  // Dec 12 and 19 came from the team's December graphic, which doesn't show
-  // (H)/(A): home is null (jerseys TBD) until the league cards come in.
-  { id:5, week:"Wk 5", date:"2026-12-12", time:"10:00 AM", opp:"Bentonville (Harris)", home:null,
+    site:"AAO Rogers · Court: Radiant Eye Care", final:true, us:23, them:39 },
+  { id:5, week:"Wk 5", date:"2026-12-12", time:"10:00 AM", opp:"Bentonville (Harris)", home:false,
     site:"AAO Fayetteville · Court: Mercy" },
-  { id:6, week:"Wk 5", date:"2026-12-12", time:"11:20 AM", opp:"Farmington (Drennan)", home:null,
+  { id:6, week:"Wk 5", date:"2026-12-12", time:"11:20 AM", opp:"Farmington (Drennan)", home:false,
     site:"AAO Fayetteville · Court: Mercy" },
-  { id:7, week:"Wk 6", date:"2026-12-19", time:"10:00 AM", opp:"Prairie Grove (Yount)", home:null,
+  { id:7, week:"Wk 6", date:"2026-12-19", time:"10:00 AM", opp:"Prairie Grove (Yount)", home:false,
     site:"AAO Rogers · Court: Radiant Eye Care" },
-  { id:8, week:"Wk 6", date:"2026-12-19", time:"11:20 AM", opp:"Bentonville (House)", home:null,
+  { id:8, week:"Wk 6", date:"2026-12-19", time:"11:20 AM", opp:"Bentonville (House)", home:true,
     site:"AAO Rogers · Court: Mercy" },
-  { id:9, week:"Wk 6", date:"2026-12-19", time:"1:20 PM", opp:"Alma (Painter)", home:null,
+  { id:9, week:"Wk 6", date:"2026-12-19", time:"12:40 PM", opp:"Alma (Painter)", home:true,
     site:"AAO Rogers · Court: Radiant Eye Care" },
 ];
 
