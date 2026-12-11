@@ -790,6 +790,119 @@ PLAYS = [
         ],
     },
     {
+        # Trap Breaker 2, with a screen: 2 draws the trap and reverses it to
+        # 1, 3 comes up and screens 1's man, 1 attacks the middle, the
+        # defense jumps out to stop him, and 3 rolls. 1 hits 3, who stops at
+        # the free throw line and reads their back man: three options, each
+        # replayed from that same moment.
+        "slug": "half-court-trap-break-2",
+        "title": "Half-Court Trap Breaker 2: With a Screen",
+        "depth": 53,
+        "start": {1: (34, 51), 2: (16, 51), 3: (25, 29), 4: (5, 19), 5: (45, 19)},
+        "ball": 2,
+        "zone": {1: (25, 44), 2: (8, 35), 3: (42, 35), 4: (25, 33), 5: (25, 13)},
+        "diagram_from": 2.85,                         # the card: the screen and roll
+        "parts": [
+            {
+                "length": 7.6,
+                "clear": [2.85],
+                "events": [
+                    # 2 draws the trap, still behind half court, and reverses it
+                    {"dribble": 2, "t": (0.9, 2.0), "path": [(16, 51), (14, 50), (12.5, 49.3)]},
+                    {"dmove": 1, "t": (1.0, 2.1), "path": [(25, 44), (19, 45.5), (15.5, 46.6)]},
+                    {"dmove": 2, "t": (1.1, 2.1), "path": [(8, 35), (9, 41), (10.5, 45.6)]},
+                    {"dmove": 4, "t": (1.2, 2.2), "path": [(25, 33), (21, 33)]},
+                    {"dmove": 3, "t": (1.2, 2.2), "path": [(42, 35), (36, 33.5)]},
+                    {"pass": (2, 1), "t": (2.2, 2.8)},
+                    {"dmove": 1, "t": (2.4, 3.5), "path": [(15.5, 46.6), (24, 46.6), (31, 46.2)]},
+                    {"dmove": 2, "t": (2.4, 3.4), "path": [(10.5, 45.6), (12, 38)]},
+                    {"dmove": 4, "t": (2.5, 3.4), "path": [(21, 33), (26, 33)]},
+                    {"dmove": 3, "t": (2.5, 3.5), "path": [(36, 33.5), (40, 37)]},
+                    # 3 comes up and screens 1's man; 1 attacks the middle
+                    {"move": 3, "screen": True, "t": (2.9, 3.8), "path": [(25, 29), (27, 38), (28.8, 46.4)]},
+                    {"dribble": 1, "t": (4.0, 5.2), "path": [(34, 51), (31, 49.8), (27, 48.6), (23.5, 44.5), (21, 41)]},
+                    {"dmove": 1, "t": (5.0, 5.9), "path": [(31, 46.2), (28, 44)]},
+                    {"move": 2, "t": (4.3, 5.4), "path": [(12.5, 49.3), (11.5, 46), (11, 43)]},
+                    # the defense jumps out to stop him: 3 rolls, 1 hits him
+                    {"dmove": 4, "t": (4.4, 5.3), "path": [(26, 33), (20, 37.8)]},
+                    {"dmove": 2, "t": (4.6, 5.4), "path": [(12, 38), (18, 39)]},
+                    {"move": 3, "t": (4.7, 5.95), "path": [(28.8, 46.4), (30.2, 38), (29.6, 31)]},
+                    {"pass": (1, 3), "t": (5.6, 6.0)},
+                    {"dmove": 3, "t": (5.6, 6.6), "path": [(40, 37), (38, 27)]},
+                    {"dribble": 3, "t": (6.0, 6.9), "path": [(29.6, 31), (27.5, 24), (25, 19.5)]},
+                    {"dmove": 5, "t": (6.3, 7.0), "path": [(25, 13), (25, 14.5)]},
+                ],
+                "captions": [
+                    (0.0, "Trap Breaker 2: same 2-1-2 set. 2 has the ball"),
+                    (0.9, "2 draws the trap, staying behind half court"),
+                    (2.2, "Reverse it to 1 before the trap closes"),
+                    (2.9, "3 comes up and sets a screen on 1's man"),
+                    (4.0, "1 dribbles off the screen and attacks the middle"),
+                    (4.6, "The defense jumps out to stop 1. 3 rolls to the basket"),
+                    (5.6, "1 hits 3 on the roll"),
+                    (6.2, "3 stops at the free throw line. Now read their back man"),
+                ],
+            },
+            {
+                "start": {1: (21, 41), 2: (11, 43), 3: (25, 19.5), 4: (5, 19), 5: (45, 19)},
+                "zone": {1: (28, 44), 2: (18, 39), 3: (38, 27), 4: (20, 37.8), 5: (25, 14.5)},
+                "ball": 3,
+                "length": 3.4,
+                "events": [
+                    {"dmove": 5, "t": (0.5, 1.0), "path": [(25, 14.5), (23.6, 16.4)]},
+                    {"dribble": 3, "t": (1.0, 1.9), "path": [(25, 19.5), (29, 14.5), (26.5, 8.5)]},
+                    {"dmove": 5, "t": (1.3, 2.2), "path": [(23.6, 16.4), (25, 11.5)]},
+                    {"shot": 3, "t": (2.0, 2.5)},
+                ],
+                "captions": [
+                    (0.0, "Option 1: Drive"),
+                    (0.5, "Their back man runs out at 3. Rip past him"),
+                    (1.6, "3 takes it all the way for the layup"),
+                ],
+            },
+            {
+                "start": {1: (21, 41), 2: (11, 43), 3: (25, 19.5), 4: (5, 19), 5: (45, 19)},
+                "zone": {1: (28, 44), 2: (18, 39), 3: (38, 27), 4: (20, 37.8), 5: (25, 14.5)},
+                "ball": 3,
+                "length": 3.6,
+                "events": [
+                    {"dmove": 5, "t": (0.3, 0.9), "path": [(25, 14.5), (22.8, 16.4)]},
+                    {"move": 5, "t": (0.3, 0.9), "path": [(45, 19), (44.5, 23)]},
+                    {"dmove": 3, "t": (0.3, 0.9), "path": [(38, 27), (42, 24.8)]},
+                    {"move": 5, "t": (1.0, 2.1), "path": [(44.5, 23), (41, 14), (30, 8)]},
+                    {"dmove": 3, "t": (1.3, 2.4), "path": [(42, 24.8), (38, 16)]},
+                    {"pass": (3, 5), "t": (1.6, 2.1)},
+                    {"move": 5, "t": (2.1, 2.4), "path": [(30, 8), (27.3, 6.6)]},
+                    {"shot": 5, "t": (2.3, 2.8)},
+                ],
+                "captions": [
+                    (0.0, "Option 2: Back door to 5"),
+                    (0.3, "5's man overplays him on the wing"),
+                    (1.0, "5 cuts back door to the rim"),
+                    (1.6, "3 hits 5 on the cut for the layup"),
+                ],
+            },
+            {
+                "start": {1: (21, 41), 2: (11, 43), 3: (25, 19.5), 4: (5, 19), 5: (45, 19)},
+                "zone": {1: (28, 44), 2: (18, 39), 3: (38, 27), 4: (20, 37.8), 5: (25, 14.5)},
+                "ball": 3,
+                "length": 4.0,
+                "events": [
+                    {"dmove": 5, "t": (0.3, 0.9), "path": [(25, 14.5), (27.2, 16.4)]},
+                    {"move": 4, "t": (0.4, 1.4), "path": [(5, 19), (3.6, 12), (3.2, 6)]},
+                    {"pass": (3, 4), "t": (1.6, 2.2)},
+                    {"dmove": 5, "t": (2.0, 3.0), "path": [(27.2, 16.4), (13, 10), (7.5, 7.5)]},
+                    {"shot": 4, "t": (2.5, 3.2)},
+                ],
+                "captions": [
+                    (0.0, "Option 3: Kick to 4 in the corner"),
+                    (0.3, "Their back man steps up to 3. 4 slides to the open corner"),
+                    (1.6, "3 kicks it to 4 for the three!"),
+                ],
+            },
+        ],
+    },
+    {
         # Our second-half 1-3-1 half-court trap (The Hoops Geek): let them
         # cross, the Chaser rides the dribbler to the sideline while the
         # ball-side Wing walls off the sideline, and they trap him in the
