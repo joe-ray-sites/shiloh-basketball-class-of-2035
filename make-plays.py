@@ -768,9 +768,10 @@ PLAYS = [
             {"dmove": 2, "t": (2.5, 3.7), "path": [(15, 33.5), (18, 38.5), (17.5, 43.5)]},
             {"dmove": 3, "t": (2.6, 3.7), "path": [(41, 46.3), (39, 36)]},
             {"dmove": 4, "t": (2.6, 3.7), "path": [(29.5, 33), (21, 32)]},
-            # up the sideline before it gets there
-            {"pass": (2, 4), "t": (3.3, 4.0)},
-            {"dmove": 5, "t": (3.6, 4.6), "path": [(25, 13), (15, 17.5), (8.8, 20.8)]},
+            # 4 comes back to meet it: up the sideline before the trap gets there
+            {"move": 4, "t": (2.7, 3.8), "path": [(5, 19), (5.2, 24), (6, 28.5)]},
+            {"pass": (2, 4), "t": (3.4, 4.0)},
+            {"dmove": 5, "t": (3.6, 4.6), "path": [(25, 13), (14, 18.5), (6.2, 23.6)]},
             # their back man jumps out: the middle dives
             {"move": 3, "t": (4.2, 5.3), "path": [(25, 29), (24.5, 19), (23.5, 10.5)]},
             {"dmove": 4, "t": (4.4, 5.6), "path": [(21, 32), (22, 26)]},
@@ -782,7 +783,8 @@ PLAYS = [
             (0.0, "1-3-1 trap. We set up 2-1-2: two guards, a middle, two deep"),
             (0.9, "1 dribbles right, staying behind half court. Here comes the trap"),
             (2.2, "Don't dribble into it. Pivot, ball high, reverse it to 2"),
-            (3.2, "2 passes up the sideline before the trap gets there"),
+            (2.8, "4 comes back to the ball. Don't wait for the pass, meet it"),
+            (3.5, "2 hits 4 up the sideline before the trap gets there"),
             (4.3, "Their back man jumps out to 4. 3 dives down the middle"),
             (5.3, "4 hits 3 for the layup!"),
         ],
