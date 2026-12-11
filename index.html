@@ -965,6 +965,25 @@ button.game{width:100%;text-align:left;font:inherit;cursor:pointer;}
 .play-anim img{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);background:#fff;}
 .play-anim figcaption{font-size:12.5px;color:var(--muted);line-height:1.5;padding:8px 4px 0;}
 .play-anim figcaption a{color:var(--accent);font-weight:600;margin-left:4px;}
+/* play animation player: tap the court to pause, bar to restart / scrub / slow down */
+.pa-stage{position:relative;}
+.play-anim .pa-canvas{display:block;width:100%;height:auto;border-radius:16px;border:1px solid var(--line);background:#fff;
+  cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.pa-big{position:absolute;right:10px;top:10px;width:48px;height:48px;border-radius:50%;border:0;
+  background:rgba(7,26,46,.8);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(7,26,46,.3);
+  -webkit-tap-highlight-color:transparent;}
+.pa-big svg{width:26px;height:26px;margin-left:3px;}
+.pa-big[hidden],.pa-bar[hidden]{display:none;}
+.pa-bar{display:flex;align-items:center;gap:6px;margin-top:10px;padding:5px 8px;background:#fff;
+  border:1px solid var(--line);border-radius:14px;}
+.pa-btn{flex:0 0 auto;width:42px;height:42px;border-radius:11px;border:0;background:transparent;color:var(--navy);
+  display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;}
+.pa-btn:active{background:var(--line);}
+.pa-btn.pa-main{background:var(--navy);color:#fff;}
+.pa-btn.pa-speed{width:auto;min-width:46px;padding:0 8px;font:700 15px "Roboto Condensed",sans-serif;
+  border:1px solid var(--line);}
+.pa-scrub{flex:1 1 auto;min-width:0;height:34px;margin:0 4px;accent-color:var(--accent);cursor:pointer;}
+html.is-swiping,html.is-swiping body{overflow-x:clip;}
 .play-sec{max-width:680px;margin-top:20px;}
 .play-sec h3{font-family:"Roboto Condensed",sans-serif;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;
   color:var(--navy);margin:0 2px 8px;}
@@ -4415,6 +4434,235 @@ function playsView() {
       : `<p class="empty">No ${f === "all" ? "" : f === "defense" ? "defensive " : f === "blob" ? "baseline out-of-bounds " : f === "slob" ? "sideline out-of-bounds " : f === "transition" ? "transition " : "offensive "}plays yet.</p>`}`;
 }
 
+/* ── PLAY ANIMATION PLAYER ─────────────────────────────────────
+   A GIF in an <img> can't be paused, so the play page decodes the same
+   file itself and draws it on a canvas: tap to pause, restart, scrub, and
+   half speed. Frames from make-plays.py are cropped patches over the frame
+   before, so every Nth composited frame is kept as a keyframe and a seek
+   rebuilds from the nearest one. If decoding fails, the plain GIF stays. */
+function lzwDecode(min, data, n) {
+  const out = new Uint8Array(n);
+  const clear = 1 << min, eoi = clear + 1;
+  const prefix = new Int16Array(4096), suffix = new Uint8Array(4096), stack = new Uint8Array(4097);
+  for (let i = 0; i < clear; i++) suffix[i] = i;
+  let size = min + 1, mask = (1 << size) - 1, avail = clear + 2, old = -1, first = 0;
+  let bits = 0, cur = 0, dp = 0, op = 0;
+  while (op < n) {
+    while (bits < size) { if (dp >= data.length) return out; cur |= data[dp++] << bits; bits += 8; }
+    let code = cur & mask; cur >>>= size; bits -= size;
+    if (code === clear) { size = min + 1; mask = (1 << size) - 1; avail = clear + 2; old = -1; continue; }
+    if (code === eoi) break;
+    if (old === -1) { out[op++] = suffix[code]; old = first = code; continue; }
+    const inCode = code; let sp = 0;
+    if (code >= avail) { stack[sp++] = first; code = old; }
+    while (code > eoi) { stack[sp++] = suffix[code]; code = prefix[code]; }
+    first = suffix[code]; stack[sp++] = first;
+    if (avail < 4096) {
+      prefix[avail] = old; suffix[avail] = first; avail++;
+      if ((avail & mask) === 0 && avail < 4096) { size++; mask += avail; }
+    }
+    old = inCode;
+    while (sp && op < n) out[op++] = stack[--sp];
+  }
+  return out;
+}
+
+const GIF_KEY_EVERY = 30;
+function decodeGif(buf) {
+  const u = new Uint8Array(buf);
+  if (String.fromCharCode(u[0], u[1], u[2]) !== "GIF") throw new Error("not a GIF");
+  const W = u[6] | u[7] << 8, H = u[8] | u[9] << 8, gf = u[10];
+  let p = 13, gct = null;
+  if (gf & 0x80) { const n = 3 << ((gf & 7) + 1); gct = u.subarray(p, p + n); p += n; }
+  const skipBlocks = () => { while (u[p]) p += u[p] + 1; p++; };
+  const frames = [];
+  let gce = { delay:0, trans:-1, disp:0 };
+  while (p < u.length) {
+    const b = u[p++];
+    if (b === 0x3B) break;
+    if (b === 0x21) {
+      const label = u[p++];
+      if (label === 0xF9) {
+        const pf = u[p + 1];
+        gce = { disp:(pf >> 2) & 7, delay:u[p + 2] | u[p + 3] << 8, trans:pf & 1 ? u[p + 4] : -1 };
+      }
+      skipBlocks();
+    } else if (b === 0x2C) {
+      const x = u[p] | u[p + 1] << 8, y = u[p + 2] | u[p + 3] << 8;
+      const w = u[p + 4] | u[p + 5] << 8, h = u[p + 6] | u[p + 7] << 8, lf = u[p + 8];
+      p += 9;
+      let ct = gct;
+      if (lf & 0x80) { const n = 3 << ((lf & 7) + 1); ct = u.subarray(p, p + n); p += n; }
+      const min = u[p++];
+      let len = 0;
+      for (let q = p; u[q]; q += u[q] + 1) len += u[q];
+      const data = new Uint8Array(len);
+      for (let o = 0; u[p]; p += u[p] + 1) { data.set(u.subarray(p + 1, p + 1 + u[p]), o); o += u[p]; }
+      p++;
+      let px = lzwDecode(min, data, w * h);
+      if (lf & 0x40) {                                    // interlaced rows → natural order
+        const fixed = new Uint8Array(w * h); let r = 0;
+        for (const [start, step] of [[0, 8], [4, 8], [2, 4], [1, 2]])
+          for (let row = start; row < h; row += step, r++) fixed.set(px.subarray(r * w, r * w + w), row * w);
+        px = fixed;
+      }
+      frames.push({ x, y, w, h, ct, px, trans:gce.trans, disp:gce.disp, ms:gce.delay < 2 ? 100 : gce.delay * 10 });
+      gce = { delay:0, trans:-1, disp:0 };
+    } else break;
+  }
+  if (!frames.length) throw new Error("no frames");
+  const g = { W, H, frames, keys:[], starts:[], total:0 };
+  frames.forEach(f => { g.starts.push(g.total); g.total += f.ms; });
+  const work = new Uint8ClampedArray(W * H * 4);
+  frames.forEach((f, j) => {
+    if (j) gifDispose(g, work, j - 1);
+    gifPaint(g, work, j);
+    if (j % GIF_KEY_EVERY === 0) g.keys[j / GIF_KEY_EVERY] = work.slice();
+  });
+  return g;
+}
+
+// Disposal 2 clears the patch; 0, 1 and (rare) 3 leave it in place.
+function gifDispose(g, out, j) {
+  const f = g.frames[j];
+  if (f.disp !== 2) return;
+  for (let r = 0; r < f.h; r++) out.fill(0, ((f.y + r) * g.W + f.x) * 4, ((f.y + r) * g.W + f.x + f.w) * 4);
+}
+function gifPaint(g, out, j) {
+  const { x, y, w, h, ct, px, trans } = g.frames[j];
+  for (let r = 0; r < h; r++) {
+    if (y + r >= g.H) break;
+    let o = ((y + r) * g.W + x) * 4, i = r * w;
+    for (let c = 0; c < w; c++, i++, o += 4) {
+      const k = px[i];
+      if (k === trans || x + c >= g.W) continue;
+      out[o] = ct[k * 3]; out[o + 1] = ct[k * 3 + 1]; out[o + 2] = ct[k * 3 + 2]; out[o + 3] = 255;
+    }
+  }
+}
+
+
+const GIF_CACHE = new Map();          // url → decoded GIF; the last three stay warm
+function loadGif(url) {
+  if (!GIF_CACHE.has(url)) {
+    GIF_CACHE.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(decodeGif));
+    GIF_CACHE.get(url).catch(() => GIF_CACHE.delete(url));
+    while (GIF_CACHE.size > 3) GIF_CACHE.delete(GIF_CACHE.keys().next().value);
+  }
+  return GIF_CACHE.get(url);
+}
+
+const PA_ICON = {
+  play:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>',
+  pause:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>',
+  restart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/></svg>',
+};
+
+class AnimPlayer {
+  constructor(fig) {
+    this.fig = fig;
+    this.playing = true;
+    this.speed = 1;
+    loadGif(fig.dataset.anim).then(g => this.ready(g)).catch(() => { /* the looping GIF stays */ });
+  }
+  ready(g) {
+    const img = this.fig.querySelector(".pa-stage img");
+    if (!this.fig.isConnected || !img) return;
+    this.g = g;
+    const c = document.createElement("canvas");
+    c.width = g.W; c.height = g.H;
+    c.className = "pa-canvas";
+    c.setAttribute("role", "img");
+    c.setAttribute("aria-label", img.alt);
+    this.ctx = c.getContext("2d");
+    this.image = this.ctx.createImageData(g.W, g.H);
+    this.canvas = c;
+    this.big = this.fig.querySelector(".pa-big");
+    this.btn = this.fig.querySelector('[data-pa="toggle"]');
+    this.spd = this.fig.querySelector('[data-pa="speed"]');
+    this.scrub = this.fig.querySelector(".pa-scrub");
+    this.scrub.max = String(g.total);
+    this.i = -1;
+    this.acc = 0;
+    this.show(0, true);
+    img.replaceWith(c);
+    this.fig.querySelector(".pa-bar").hidden = false;
+
+    c.addEventListener("click", () => this.toggle());
+    this.big.addEventListener("click", () => this.toggle());
+    this.fig.querySelector(".pa-bar").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pa]");
+      if (!b) return;
+      if (b.dataset.pa === "toggle") this.toggle();
+      if (b.dataset.pa === "restart") { this.seek(0); this.set(true); }
+      if (b.dataset.pa === "speed") {
+        this.speed = this.speed === 1 ? 0.5 : 1;
+        this.spd.textContent = this.speed === 1 ? "1×" : "½×";
+        this.spd.setAttribute("aria-label", this.speed === 1 ? "Normal speed. Tap for half speed" : "Half speed. Tap for normal speed");
+      }
+    });
+    // Dragging the bar pauses on that moment, so a coach can stop and talk.
+    this.scrub.addEventListener("input", () => { this.set(false); this.seek(Number(this.scrub.value)); });
+
+    this.last = performance.now();
+    const tick = (now) => {
+      if (!c.isConnected) return;                  // page changed: let this player go
+      const dt = Math.min(now - this.last, 250);
+      this.last = now;
+      if (this.playing) {
+        this.acc += dt * this.speed;
+        let i = this.i;
+        while (this.acc >= g.frames[i].ms) { this.acc -= g.frames[i].ms; i = (i + 1) % g.frames.length; }
+        if (i !== this.i) this.show(i);
+        this.scrub.value = String(g.starts[this.i] + this.acc);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  set(on) {
+    this.playing = on;
+    this.big.hidden = on;
+    this.btn.innerHTML = on ? PA_ICON.pause : PA_ICON.play;
+    this.btn.setAttribute("aria-label", on ? "Pause" : "Play");
+    this.last = performance.now();
+  }
+  toggle() { this.set(!this.playing); }
+  seek(ms) {
+    const s = this.g.starts;
+    let lo = 0, hi = s.length - 1;
+    while (lo < hi) { const m = (lo + hi + 1) >> 1; if (s[m] <= ms) lo = m; else hi = m - 1; }
+    this.acc = Math.max(0, ms - s[lo]);
+    this.show(lo);
+    this.scrub.value = String(ms);
+  }
+  // Draw frame n: one patch when stepping forward, else rebuild from a keyframe.
+  show(n, force) {
+    const g = this.g, px = this.image.data;
+    if (!force && n === this.i + 1) {
+      gifDispose(g, px, this.i);
+      gifPaint(g, px, n);
+      const f = g.frames[n];
+      this.ctx.putImageData(this.image, 0, 0, f.x, f.y, f.w, f.h);
+      if (g.frames[this.i].disp === 2) { const d = g.frames[this.i]; this.ctx.putImageData(this.image, 0, 0, d.x, d.y, d.w, d.h); }
+    } else if (force || n !== this.i) {
+      const k = Math.floor(n / GIF_KEY_EVERY) * GIF_KEY_EVERY;
+      px.set(g.keys[k / GIF_KEY_EVERY]);
+      for (let j = k + 1; j <= n; j++) { gifDispose(g, px, j - 1); gifPaint(g, px, j); }
+      this.ctx.putImageData(this.image, 0, 0);
+    }
+    this.i = n;
+  }
+}
+
+let PLAY_ANIM = null;                 // the one live player (only a play page has one)
+function mountPlayAnim() {
+  const fig = document.querySelector(".play-anim[data-anim]");
+  if (!fig || fig.dataset.live) return;
+  fig.dataset.live = "1";
+  PLAY_ANIM = new AnimPlayer(fig);
+}
+
 function playDetailView(p) {
   const drills = (p.drills || []).map(k => DRILLS[k]).filter(Boolean);
   return `
@@ -4423,9 +4671,18 @@ function playDetailView(p) {
       <div class="plan-title">${esc(p.name)}</div>
       <p class="plan-goal">${esc(p.summary)}</p>
     </div>
-    <figure class="play-anim">
-      <img src="${playGif(p)}" alt="${esc(p.name)}: animated play diagram" width="672" />
-      <figcaption>Loops on its own. ${p.side === "defense" ? "Circles are us on defense, tagged with each player's job right now; squares with an X are the offense" + (p.id === "pack-line" ? "; the dashed arc is the pack line" : "") : "Circles are us, squares with an X are the defense"}${p.side === "blob" || p.side === "slob" ? ", and a line ending in a T is a screen" : p.side === "transition" ? ". We start on defense at the top and race to the far basket" : ""}.
+    <figure class="play-anim" data-anim="${playGif(p)}">
+      <div class="pa-stage">
+        <img src="${playGif(p)}" alt="${esc(p.name)}: animated play diagram" width="672" />
+        <button class="pa-big" type="button" aria-label="Play" hidden>${PA_ICON.play}</button>
+      </div>
+      <div class="pa-bar" hidden>
+        <button class="pa-btn" type="button" data-pa="restart" aria-label="Start over">${PA_ICON.restart}</button>
+        <button class="pa-btn pa-main" type="button" data-pa="toggle" aria-label="Pause">${PA_ICON.pause}</button>
+        <input class="pa-scrub" type="range" min="0" max="0" step="1" value="0" aria-label="Move through the play" />
+        <button class="pa-btn pa-speed" type="button" data-pa="speed" aria-label="Normal speed. Tap for half speed">1×</button>
+      </div>
+      <figcaption>Tap the court to pause or play; drag the bar to stop on any moment. ${p.side === "defense" ? "Circles are us on defense, tagged with each player's job right now; squares with an X are the offense" + (p.id === "pack-line" ? "; the dashed arc is the pack line" : "") : "Circles are us, squares with an X are the defense"}${p.side === "blob" || p.side === "slob" ? ", and a line ending in a T is a screen" : p.side === "transition" ? ". We start on defense at the top and race to the far basket" : ""}.
         <a href="${playGif(p)}" download="${p.id}.gif">Download the GIF</a>
         ${p.source ? `<br>Source: <a href="${esc(p.source.url)}" target="_blank" rel="noopener noreferrer">${esc(p.source.label)}</a>` : ""}</figcaption>
     </figure>
@@ -5678,6 +5935,8 @@ function render() {
   } else {
     view.innerHTML = scheduleView();
   }
+  mountPlayAnim();
+  navSync();
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -5770,6 +6029,159 @@ function closePlayer() {
   lastFocus = null;
 }
 
+/* ── BACK AND FORWARD ──────────────────────────────────────────
+   Every page change is a real history entry, so Safari's own edge swipe
+   (and Android's back gesture) walks back and forward through the hub.
+   The home-screen app on iPhone has no browser around it and so no edge
+   swipe; there we run our own (see SWIPE below). Segmented tabs (box
+   score Stats/Plays, Plans/Drills) are remembered on the entry but don't
+   stack new ones, the way iOS treats them. */
+const NAV_KEYS = ["tab", "box", "leaders", "season", "play", "playFrom", "practice", "fromSchedule"];
+const NAV_SOFT = ["boxTab", "seasonTab", "practiceTab"];
+const HIST = { i:0, top:0, y:0, queued:false };
+const ssGet = (k) => { try { return sessionStorage.getItem(k); } catch (e) { return null; } };
+const ssSet = (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } };
+try { history.scrollRestoration = "manual"; } catch (e) { /* old browser */ }
+window.addEventListener("scroll", () => { HIST.y = window.scrollY; }, { passive:true });
+
+function navSnap() {
+  const s = {};
+  NAV_KEYS.concat(NAV_SOFT).forEach(k => { s[k] = state[k] === undefined ? null : state[k]; });
+  s.builder = !!state.builder;
+  return s;
+}
+const navKey = (s) => JSON.stringify(NAV_KEYS.map(k => s[k]).concat(s.builder));
+
+function applySnap(s) {
+  NAV_KEYS.concat(NAV_SOFT).forEach(k => { if (k in s) state[k] = s[k]; });
+  state.builder = s.builder ? lsGet(DRAFT_KEY, null) : null;
+  state.reorder = false;
+}
+
+// Called by render(). Handlers often render twice (goTab, then the sub-page),
+// so the entry is written once, after the handler is done.
+function navSync() {
+  if (HIST.queued) return;
+  HIST.queued = true;
+  queueMicrotask(() => {
+    HIST.queued = false;
+    const snap = navSnap(), key = navKey(snap), url = location.search + "#" + state.tab;
+    const cur = history.state;
+    if (!cur || cur.key == null) { history.replaceState({ key, snap, i:HIST.i, y:0 }, "", url); return; }
+    if (cur.key === key) {
+      if (JSON.stringify(cur.snap) !== JSON.stringify(snap)) history.replaceState(Object.assign({}, cur, { snap }), "", url);
+      return;
+    }
+    history.replaceState(Object.assign({}, cur, { y:HIST.y }), "");   // come back to where you were
+    HIST.i = HIST.top = cur.i + 1;
+    ssSet("shiloh-bb.histTop", String(HIST.top));
+    history.pushState({ key, snap, i:HIST.i, y:0 }, "", url);
+  });
+}
+
+// A reload (the freshness check does one when the site updates) keeps you
+// on the page you were reading instead of dropping you at the tab's root.
+function navRestore() {
+  const s = history.state;
+  HIST.top = Math.max(0, Number(ssGet("shiloh-bb.histTop")) || 0);
+  if (!s || !s.snap || params.get("plan")) return;
+  HIST.i = s.i || 0;
+  HIST.top = Math.max(HIST.top, HIST.i);
+  if (s.snap.tab === state.tab) applySnap(s.snap);
+}
+
+window.addEventListener("popstate", (e) => {
+  const s = e.state;
+  if (!s || !s.snap) return;                       // not one of ours
+  HIST.i = s.i || 0;
+  if (state.picker.open) closePicker();
+  if (state.submit) closeSubmitSheet();
+  if (!$("#modal").hidden) closePlayer();
+  setMenu(false);
+  applySnap(s.snap);
+  render();
+  requestAnimationFrame(() => window.scrollTo(0, s.y || 0));
+  swipeLand();
+});
+
+/* ── SWIPE ─────────────────────────────────────────────────────
+   Home-screen app on iPhone only (navigator.standalone): drag from the left
+   edge to go back, from the right edge to go forward. The page follows the
+   finger; let go past a third of the screen, or flick, and it goes. In
+   Safari itself the browser's own swipe does this, so ours stays off there
+   (two would fight), and Android has its own back gesture. */
+let SWIPE_LAND = 0;
+function swipeLand() {
+  const dir = SWIPE_LAND;
+  if (!dir) return;
+  SWIPE_LAND = 0;
+  const main = $("#main");
+  main.style.transition = "none";
+  main.style.opacity = "0";
+  main.style.transform = `translate3d(${dir * Math.round(innerWidth * 0.3)}px,0,0)`;
+  void main.offsetWidth;
+  main.style.transition = "transform .26s cubic-bezier(.2,.75,.3,1), opacity .2s ease-out";
+  main.style.transform = "";
+  main.style.opacity = "";
+  setTimeout(() => { main.style.transition = ""; document.documentElement.classList.remove("is-swiping"); }, 280);
+}
+
+(() => {
+  if (navigator.standalone !== true) return;
+  const EDGE = 28, main = $("#main");
+  let g = null;
+  const blocked = () => !document.documentElement.classList.contains("unlocked")
+    || !$("#modal").hidden || !$("#sheet").hidden || menuOpen;
+
+  window.addEventListener("touchstart", (e) => {
+    g = null;
+    if (e.touches.length !== 1 || SWIPE_LAND || blocked()) return;
+    const t = e.touches[0];
+    const dir = t.clientX <= EDGE ? -1 : t.clientX >= innerWidth - EDGE ? 1 : 0;   // -1 back, 1 forward
+    if (!dir || (dir < 0 ? HIST.i <= 0 : HIST.i >= HIST.top)) return;
+    g = { dir, x0:t.clientX, y0:t.clientY, dx:0, v:0, px:t.clientX, pt:e.timeStamp, on:false };
+  }, { passive:true });
+
+  window.addEventListener("touchmove", (e) => {
+    if (!g) return;
+    const t = e.touches[0], dx = t.clientX - g.x0, dy = t.clientY - g.y0;
+    if (!g.on) {
+      if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+      if (Math.abs(dx) < Math.abs(dy) * 1.2 || Math.sign(dx) !== -g.dir) { g = null; return; }   // a scroll, not a swipe
+      g.on = true;
+      document.documentElement.classList.add("is-swiping");
+      main.style.transition = "none";
+    }
+    e.preventDefault();
+    g.dx = g.dir < 0 ? Math.max(0, dx) : Math.min(0, dx);
+    if (e.timeStamp > g.pt) { g.v = (t.clientX - g.px) / (e.timeStamp - g.pt); g.px = t.clientX; g.pt = e.timeStamp; }
+    main.style.transform = `translate3d(${g.dx}px,0,0)`;
+  }, { passive:false });
+
+  const finish = (cancel) => {
+    if (!g) return;
+    const s = g;
+    g = null;
+    if (!s.on) return;
+    const w = innerWidth, dist = -s.dir * s.dx, speed = -s.dir * s.v;
+    const go = !cancel && (dist > w * 0.33 || (speed > 0.4 && dist > 30));
+    main.style.transition = "transform .2s cubic-bezier(.2,.75,.3,1)";
+    if (!go) {
+      main.style.transform = "";
+      setTimeout(() => { main.style.transition = ""; document.documentElement.classList.remove("is-swiping"); }, 220);
+      return;
+    }
+    main.style.transform = `translate3d(${-s.dir * w}px,0,0)`;
+    SWIPE_LAND = s.dir;
+    setTimeout(() => {
+      if (s.dir < 0) history.back(); else history.forward();
+      setTimeout(swipeLand, 600);                  // if no popstate came, bring the page back anyway
+    }, 190);
+  };
+  window.addEventListener("touchend", () => finish(false));
+  window.addEventListener("touchcancel", () => finish(true));
+})();
+
 /* ═══════════════════════════════════════════════════════════
    EVENTS
    ═══════════════════════════════════════════════════════════ */
@@ -5791,7 +6203,6 @@ function goTab(id) {
   state.shared = null;
   state.reorder = false;
   if (state.submit) closeSubmitSheet();
-  history.replaceState(null, "", location.search + "#" + id);
   render();
   $("#main").scrollIntoView({ block: "start" });
   window.scrollTo(0, 0);
@@ -5806,6 +6217,8 @@ function setMenu(open) {
 }
 
 document.addEventListener("click", (e) => {
+  // In-app "#page" links are handled below; the browser's own hash jump would add a second history entry.
+  if (e.target.closest('a[href^="#"][data-tab], a[href^="#"][data-play]')) e.preventDefault();
   if (e.target.closest("#menu-btn")) { setMenu(!menuOpen); return; }
   if (menuOpen && !e.target.closest("#menu")) setMenu(false);
 
@@ -5909,7 +6322,7 @@ document.addEventListener("click", (e) => {
   if (e.target.closest("[data-adopt]") && state.shared) {
     const p = Object.assign({}, state.shared, { id:newId(), shared:false, updated:new Date().toISOString().slice(0, 10) });
     CUSTOM.unshift(p); saveCustom();
-    history.replaceState(null, "", location.pathname + "#practice");
+    history.replaceState(history.state, "", location.pathname + "#practice");
     state.shared = null; state.practice = p.id; render(); window.scrollTo(0, 0);
     return;
   }
@@ -6030,7 +6443,7 @@ document.addEventListener("keydown", (e) => {
 
 window.addEventListener("hashchange", () => {
   const h = location.hash.replace("#", "");
-  if (TABS.includes(h)) goTab(h);
+  if (TABS.includes(h) && h !== state.tab) goTab(h);   // back/forward already restored the page
 });
 
 /* ═══════════════════════════════════════════════════════════ */
@@ -6104,7 +6517,13 @@ const GATE_KEY  = "shiloh-bb.gate";   // must match the pre-paint check in <head
 })();
 
 renderChrome();
-render();
+navRestore();
+try { render(); }
+catch (e) {                                  // a restored page that no longer exists: start at the tab's root
+  NAV_KEYS.slice(1).forEach(k => { state[k] = null; });
+  state.fromSchedule = false; state.builder = null;
+  render();
+}
 probePhotos();
 auditGames();
 

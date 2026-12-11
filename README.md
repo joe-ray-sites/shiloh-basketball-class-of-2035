@@ -174,6 +174,12 @@ python3 make-plays.py            # every play
 python3 make-plays.py pass-and-cut
 ```
 
+On a play's page the GIF isn't shown as a plain `<img>` (that can't pause):
+`AnimPlayer` in `index.html` decodes the same file and draws it on a canvas.
+Tap the court to pause or play, ⟲ starts over, the bar scrubs (dragging it
+pauses on that moment), and 1×/½× slows it down. If decoding ever fails, the
+ordinary looping GIF stays. Nothing changes in `make-plays.py`.
+
 `make-plays.py` holds the choreography: start spots for 1-5 (feet on a half
 court, basket at the top), who has the ball, and timed passes, cuts,
 dribbles and shots, plus the captions shown under the court. A long play can
@@ -236,6 +242,17 @@ word into `LEAGUE_MEETING_MD` and `LEAGUE_RULES_MD`. The meeting's weekend
 list and season schedule graphic are tables built from `LEAGUE_WEEKENDS` and
 `LEAGUE_GRAPHIC`. The source PDFs are not committed. Past Seasons is off the
 Menu until there is a past season; add it back to `MENU_PAGES` then.
+
+## Back and forward
+
+Every page change (tab, play, practice plan, box score…) is a real browser
+history entry, written by `navSync()` at the end of `render()`. Safari's own
+edge swipe and Android's back gesture therefore walk through the hub, a
+reload stays on the page you were on, and back returns you to where you'd
+scrolled. The home-screen app on iPhone has no browser swipe, so there the
+hub runs its own: drag from the left edge to go back, from the right edge to
+go forward. Segmented tabs (Plans/Drills, box score Stats/Plays) don't stack
+entries.
 
 ## Access code
 
