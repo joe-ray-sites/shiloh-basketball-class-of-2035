@@ -789,11 +789,11 @@ PLAYS = [
     },
     {
         # Our second-half 1-3-1 half-court trap (The Hoops Geek): let them
-        # cross, the Chaser turns the ball to the sideline and traps the
-        # half-court corner with the Wing, the other Wing drops to stop the
-        # skip, the Center takes the middle, the Warrior guards the rim and
-        # the sideline. Ball goes back: rotate on the air and trap again.
-        # Weak lob out of the trap, the Warrior picks it off.
+        # cross, the Chaser rides the dribbler to the sideline while the
+        # ball-side Wing walls off the sideline, and they trap him in the
+        # half-court corner. The Center takes the middle, the far Wing drops
+        # to the rim, and the Warrior shifts to the sideline to sit on the
+        # pass down the line. He throws it there; the Warrior picks it off.
         "slug": "half-court-trap",
         "title": "Our Half-Court Trap",
         "us_on_defense": True,
@@ -802,48 +802,40 @@ PLAYS = [
         "fps": 15,
         "slow": 1.15,
         "hold_after_pass": 0.8,
-        "diagram_from": 2.6,                          # the card: the trap set at the half-court corner
+        "diagram_from": 2.6,                          # the card: the trap set in the half-court corner
         "start": {1: (34, 52), 2: (15, 51), 3: (25, 30), 4: (5, 20), 5: (45, 20)},
         "ball": 1,
         "zone": {1: (25, 44), 2: (8, 35), 3: (42, 35), 5: (25, 33), 4: (25, 13)},
         "roles": {1: "chaser", 2: "wing", 3: "wing", 5: "center", 4: "warrior"},
-        "length": 9.4,
+        "length": 8.0,
         "events": [
-            # the trap at the half-court corner
-            {"dribble": 1, "t": (0.9, 2.0), "path": [(34, 52), (37.5, 48), (40, 45.5)]},
-            {"dmove": 1, "t": (0.9, 2.0), "path": [(25, 44), (31, 45), (36.5, 43.6)]},
-            {"dmove": 3, "t": (1.2, 2.0), "path": [(42, 35), (42.5, 39), (41.5, 42)]},
-            {"dmove": 2, "t": (1.3, 2.4), "path": [(8, 35), (15, 31), (19, 27)]},
-            {"dmove": 5, "t": (1.3, 2.3), "path": [(25, 33), (28.5, 33)]},
-            {"dmove": 4, "t": (1.4, 2.4), "path": [(25, 13), (33, 18), (37, 22)]},
+            # ride him to the sideline and wall him into the corner
+            {"dribble": 1, "t": (0.9, 2.6), "path": [(34, 52), (38, 48.2), (42.5, 46), (47.4, 44.8)]},
+            {"dmove": 1, "t": (0.9, 2.6), "path": [(25, 44), (33.5, 46), (39, 45), (43.3, 45.8)]},
+            {"dmove": 3, "t": (1.1, 2.0), "path": [(42, 35), (43.5, 37), (45.3, 38.6)]},
+            {"dmove": 3, "t": (2.1, 2.7), "path": [(45.3, 38.6), (43.4, 41.4)]},
             {"move": 2, "t": (1.6, 2.9), "path": [(15, 51), (15.5, 47.5), (15, 43.5)]},
-            {"tag": 1, "t": (1.9, 3.5), "job": "trap"},
-            {"tag": 3, "t": (1.9, 3.5), "job": "trap"},
-            # he throws it back: rotate on the air of the pass, trap again
-            {"pass": (1, 2), "t": (3.4, 4.1)},
-            {"dmove": 1, "t": (3.5, 4.7), "path": [(36.5, 43.6), (27, 44.5), (19.5, 43)]},
-            {"dmove": 2, "t": (3.5, 4.6), "path": [(19, 27), (15.5, 34), (12.8, 39.8)]},
-            {"dmove": 3, "t": (3.5, 4.6), "path": [(41.5, 42), (36, 33), (30, 25)]},
-            {"dmove": 5, "t": (3.6, 4.5), "path": [(28.5, 33), (22, 33)]},
-            {"dmove": 4, "t": (3.5, 4.8), "path": [(37, 22), (26, 17), (13, 20)]},
-            {"tag": 1, "t": (4.5, 6.0), "job": "trap"},
-            {"tag": 2, "t": (4.5, 6.0), "job": "trap"},
-            # a weak lob out of the trap: the Warrior picks it off and we run
-            {"move": 4, "t": (5.4, 6.2), "path": [(5, 20), (5, 25)]},
-            {"dmove": 4, "t": (5.7, 6.2), "path": [(13, 20), (10.5, 24), (9.5, 27.5)]},
-            {"steal": (2, 4), "t": (5.8, 6.4)},
-            {"tag": 4, "t": (6.2, 9.4), "job": "steal"},
-            {"dmove": 4, "t": (6.8, 8.3), "path": [(9.5, 27.5), (13, 38), (18, 50)]},
+            # everyone else takes the outs away
+            {"dmove": 5, "t": (1.4, 2.5), "path": [(25, 33), (31, 34.5)]},
+            {"dmove": 2, "t": (1.4, 2.6), "path": [(8, 35), (14, 28), (20, 21)]},
+            {"move": 5, "t": (2.0, 3.1), "path": [(45, 20), (46.3, 23), (46.6, 26)]},
+            {"dmove": 4, "t": (1.6, 3.0), "path": [(25, 13), (35, 18.5), (43.6, 28)]},
+            {"tag": 1, "t": (2.6, 4.2), "job": "trap"},
+            {"tag": 3, "t": (2.6, 4.2), "job": "trap"},
+            # trapped, he forces it down the line: the Warrior jumps it
+            {"dmove": 4, "t": (3.6, 4.1), "path": [(43.6, 28), (45.6, 30.5), (46.6, 33)]},
+            {"steal": (1, 4), "t": (3.7, 4.3)},
+            {"tag": 4, "t": (4.3, 8.0), "job": "steal"},
+            {"dmove": 4, "t": (4.9, 6.5), "path": [(46.6, 33), (38.5, 37.5), (31, 51)]},
         ],
         "captions": [
             (0.0, "Second half: our 1-3-1 half-court trap. Let them cross half court"),
             (0.9, "1, the Chaser, turns the dribbler to the sideline"),
-            (1.9, "1 and 3 trap the half-court corner. Don't let him split it"),
-            (2.6, "2 drops to stop the skip, 5 takes the middle, 4 guards the rim"),
-            (3.4, "He throws it back. Everybody rotates on the air of the pass"),
-            (4.5, "1 and 2 trap again. 3 drops to the rim, 4 slides over"),
-            (5.7, "A weak lob out of the trap. 4 picks it off!"),
-            (6.8, "Steal! Now race the other way"),
+            (1.6, "3 walls off the sideline. Push him into the half-court corner"),
+            (2.6, "Now trap! 5 takes the middle, 2 guards the rim"),
+            (3.0, "4, the Warrior, shifts to the sideline: sit on the pass down the line"),
+            (3.7, "He forces it down the line. 4 jumps it!"),
+            (4.9, "Steal! Now race the other way"),
         ],
     },
     # ── Race & Space transition (full court) ───────────────────────────────
@@ -1771,8 +1763,8 @@ def build(play, out_dir):
         frames += [frame(part, t) for t in times]
         d = [step] * len(times)
         hold = part.get("hold_after_pass", 0)
-        for e in part["events"] if hold else []:       # freeze just after each catch
-            if "pass" in e:
+        for e in part["events"] if hold else []:       # freeze just after each catch (or steal)
+            if "pass" in e or "steal" in e:
                 k = next((i for i, t in enumerate(times) if t >= e["t"][1] + 0.2), None)
                 if k is not None:
                     d[k] += hold * 1000
