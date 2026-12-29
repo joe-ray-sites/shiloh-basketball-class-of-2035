@@ -17,7 +17,7 @@
 <!-- Add to Home Screen: launches without Safari chrome, titled "Saints Hoops"
      (the football hub already owns "Shiloh Saints" on the home screen).
      black-translucent lets the navy app bar run under the status bar; the bar
-     already reserves env(safe-area-inset-top). -->
+     reserves the top inset through --sat (see "The phone's own edges"). -->
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Saints Hoops" />
@@ -50,11 +50,24 @@
   --win:#1f9d57;
   --loss:#d8553f;
   --card-w:280px;
-  --tabbar-h:calc(60px + env(safe-area-inset-bottom, 0px));
+  --tabbar-h:calc(60px + var(--nav-sab));
   --radius:20px;
   /* width/height of assets/sc-logo.png — the white plate behind the mark
      is sized to it. Update if the logo file changes shape. */
   --logo-ratio:1182/1257;
+}
+
+/* ── The phone's own edges ── The app bar and bottom tab bar use --sat (top)
+   and --nav-sab (bottom), never env() directly. Opened from the Home Screen, an
+   iPhone blurs a strip reaching about 30px below its status bar, so the app
+   bar's content sits lower there; and the home bar needs far less than the 34px
+   iOS reserves, so the tab bar sits closer to the bottom edge. Everywhere else
+   (Safari, Android, computers) both are exactly the plain insets. */
+:root{--sat-extra:0px;--sat:calc(env(safe-area-inset-top, 0px) + var(--sat-extra));--nav-sab:env(safe-area-inset-bottom, 0px);}
+@supports (-webkit-touch-callout: none){
+  @media (display-mode: standalone){
+    :root{--sat-extra:min(env(safe-area-inset-top, 0px), 28px);--nav-sab:max(0px, calc(env(safe-area-inset-bottom, 0px) - 24px));}
+  }
 }
 
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -138,7 +151,7 @@ html:not(.unlocked) #modal{display:none !important;}
 .appbar{
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   position:sticky;top:0;z-index:25;
-  padding:calc(env(safe-area-inset-top, 0px) + 12px) 18px 12px;
+  padding:calc(var(--sat) + 12px) 18px 12px;
   background:linear-gradient(180deg,var(--navy) 0%,#06182b 100%);
   color:#fff;box-shadow:0 4px 16px -8px rgba(7,26,46,.5);
 }
@@ -177,7 +190,7 @@ html:not(.unlocked) #modal{display:none !important;}
 /* ── SIDEBAR / BOTTOM TAB BAR ─────────────────────────────── */
 .side{
   position:fixed;bottom:0;left:0;right:0;z-index:40;
-  display:flex;padding:7px 8px calc(env(safe-area-inset-bottom, 6px) + 7px);
+  display:flex;padding:7px 8px calc(var(--nav-sab) + 7px);
   background:rgba(255,255,255,.93);
   -webkit-backdrop-filter:blur(16px) saturate(160%);
   backdrop-filter:blur(16px) saturate(160%);
