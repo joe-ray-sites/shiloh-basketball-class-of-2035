@@ -67,6 +67,10 @@
 @supports (-webkit-touch-callout: none){
   @media (display-mode: standalone){
     :root{--sat-extra:min(env(safe-area-inset-top, 0px), 28px);--nav-sab:max(0px, calc(env(safe-area-inset-bottom, 0px) - 24px));}
+    /* That blurred strip is tinted with the page's own base colour, which was the
+       light paper, so it faded white over the navy app bar. Navy underneath
+       (the body keeps its paper background) makes the strip match the bar. */
+    html{background:var(--navy);}
   }
 }
 
