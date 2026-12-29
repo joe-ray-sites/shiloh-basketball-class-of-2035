@@ -547,6 +547,8 @@ html:not(.unlocked) #modal{display:none !important;}
 .ha.tbd{background:rgba(255,255,255,.14);color:#fff;}
 .game-when{font-size:12.5px;color:rgba(255,255,255,.72);margin-top:4px;}
 .game-site{font-size:12px;color:rgba(255,255,255,.6);margin-top:2px;}
+.game-note{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#ffd27a;margin-top:6px;}
+.game-note svg{flex:0 0 auto;}
 .game-kit{display:inline-flex;align-items:center;gap:7px;margin-top:9px;padding:4px 11px 4px 8px;border-radius:999px;
   background:rgba(255,255,255,.1);color:#fff;font-family:"Roboto Condensed",sans-serif;font-weight:700;font-size:12.5px;
   letter-spacing:.6px;text-transform:uppercase;}
@@ -2386,8 +2388,10 @@ const PRACTICE_DAYS = [
    game gets played and everything else — each player's season totals, the
    Team Stats page, the box score and the leaders — derives from it.
 
-   Game:   { id, week, date, time?, opp, home, site?, final, us, them, video?, playoff?, stats }
+   Game:   { id, week, date, time?, opp, home, site?, note?, final, us, them, video?, playoff?, stats }
            `site` is where it's played, shown under the date.
+           `note` is a coach's heads-up shown on the card until it's final,
+           e.g. "Times being confirmed with AAO".
            `home` comes from the league card: (H) next to us is home, (A) is
            away. Home wears white jerseys, away wears blue; the card says so.
            `home:null` when we don't know yet: the card says jerseys TBD.
@@ -2442,11 +2446,11 @@ const GAMES = [
   { id:11, week:"Wk 7", date:"2027-01-16", time:"9:20 AM", opp:"Rogers (Lovely)", home:false,
     site:"AAO Rogers · Court: General Mills" },
   { id:12, week:"Wk 8", date:"2027-01-23", time:"4:40 PM", opp:"Bentonville (Harris)", home:false,
-    site:"AAO Rogers · Court: Gatorade" },
+    site:"AAO Rogers · Court: Gatorade", note:"Times being confirmed with AAO" },
   { id:13, week:"Wk 8", date:"2027-01-23", time:"4:40 PM", opp:"Life Way (Rateliff)", home:true,
-    site:"AAO Rogers · Court: Mercy" },
+    site:"AAO Rogers · Court: Mercy", note:"Times being confirmed with AAO" },
   { id:14, week:"Wk 8", date:"2027-01-23", time:"7:20 PM", opp:"Bentonville West (Cooper)", home:true,
-    site:"AAO Rogers · Court: General Mills" },
+    site:"AAO Rogers · Court: General Mills", note:"Times being confirmed with AAO" },
   { id:15, week:"Wk 9", date:"2027-01-30", time:"12:40 PM", opp:"Pea Ridge (Nwachuku)", home:false,
     site:"AAO Fayetteville · Court: Lindsey" },
   { id:16, week:"Wk 9", date:"2027-01-30", time:"5:20 PM", opp:"Rogers (Lovely)", home:false,
@@ -3042,6 +3046,7 @@ function gameRow(g, opts) {
       </h3>
       <div class="game-when">${fmtDate(g.date, { weekday:"short", month:"short", day:"numeric", year:"numeric" })}${g.time && !scored ? ` · ${esc(g.time)}` : ""}${scored ? " · Final" : ""}</div>
       ${g.site ? `<div class="game-site">${esc(g.site)}</div>` : ""}
+      ${g.note && !g.final ? `<div class="game-note"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5l3 2"/></svg>${esc(g.note)}</div>` : ""}
       ${g.final || g.date < todayISO() ? "" : jerseyTag(g.home)}
     </div>
     <div class="game-right">${right}</div>`;
