@@ -16,12 +16,15 @@
 
 <!-- Add to Home Screen: launches without Safari chrome, titled "Saints Hoops"
      (the football hub already owns "Shiloh Saints" on the home screen).
-     black-translucent lets the navy app bar run under the status bar; the bar
-     reserves the top inset through --sat (see "The phone's own edges"). -->
+     "default", not black-translucent: on iOS 26+ a translucent status bar gets a
+     frosted, white-fading strip over the app bar. With "default" the page starts
+     below the status bar, and iOS fills the status bar from the solid navy app
+     bar (its background-color must stay opaque; no backdrop-filter). Changing
+     this tag only takes effect after the Home Screen icon is removed and re-added. -->
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="Saints Hoops" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <title>Shiloh Saints · Basketball</title>
 <script>
   // Runs before paint: if this browser already entered the code, skip the gate.
@@ -83,7 +86,7 @@ body{
   background:var(--paper);
   color:var(--ink);
   -webkit-font-smoothing:antialiased;
-  min-height:100vh;
+  min-height:100vh;min-height:100dvh;
   overflow-x:hidden;
 }
 body.is-locked{overflow:hidden;}
@@ -92,7 +95,7 @@ button{cursor:pointer;}
 :focus-visible{outline:2.5px solid var(--accent);outline-offset:2px;border-radius:6px;}
 img{max-width:100%;}
 
-.app{position:relative;min-height:100vh;display:flex;flex-direction:column;}
+.app{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
 .app-backdrop{
   position:fixed;inset:0;z-index:0;pointer-events:none;
   background:radial-gradient(700px 400px at 80% -10%, rgba(37,150,190,.10), transparent 60%);
@@ -156,7 +159,8 @@ html:not(.unlocked) #modal{display:none !important;}
   display:flex;align-items:center;justify-content:space-between;gap:12px;
   position:sticky;top:0;z-index:25;
   padding:calc(var(--sat) + 12px) 18px 12px;
-  background:linear-gradient(180deg,var(--navy) 0%,#06182b 100%);
+  background-color:var(--navy);
+  background-image:linear-gradient(180deg,var(--navy) 0%,#06182b 100%);
   color:#fff;box-shadow:0 4px 16px -8px rgba(7,26,46,.5);
 }
 .mbrand{display:flex;align-items:center;gap:11px;min-width:0;}
